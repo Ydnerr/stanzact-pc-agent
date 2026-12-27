@@ -51,3 +51,4 @@ promo-video/
 
 # Syncthing conflict files
 *.sync-conflict-*
+logs/*.pid

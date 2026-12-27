@@ -1,4 +1,4 @@
-# Claude → PC Agent (Windows & Linux)
+# Stanzact PC Agent (Windows & Linux)
 
 An **MCP (Model Context Protocol) server + offline-first Local Admin Dashboard** that lets **Claude** (`claude.ai`) safely control your Windows PC or Linux machine: run shell commands, edit files, inspect UI, automate browsers, manage Git repositories, and bridge external MCP servers — all protected by granular security guardrails.
 
@@ -9,7 +9,7 @@ Claude (claude.ai)                 Your Browser (localhost ONLY)
 Tailscale Funnel / Serve (or Cloudflare)       Local Admin Dashboard (admin.py)
         │  → http://127.0.0.1:8767                     │  (admin-token.txt + CSRF + TOTP)
         ▼                                              │
-WindowsPCAgent (server.py — 62 MCP tools on Windows / 60 on Linux) ◄── config.json ──► watchdog.py
+StanzactPCAgent (server.py — 62 MCP tools on Windows / 60 on Linux) ◄── config.json ──► watchdog.py
         │                                                       (auto-restart + scheduler)
         ▼
 Windows 10/11 or Linux Desktop/Headless + External MCP Hub (mcp_servers.json)
@@ -53,13 +53,13 @@ Unofficial: this project is not made or endorsed by Anthropic. It is based on
 URL the same across restarts, so the connector doesn't have to be added again. Temporary
 `trycloudflare.com` URLs change every time.
 
-1. Get this fork and set it up (Ubuntu/Debian; the other Quick Start commands below point to the upstream repo):
+1. Get this fork and set it up (Ubuntu/Debian):
 
    ```bash
    sudo apt install -y git python3-venv
    git clone https://github.com/Ydnerr/stanzact-pc-agent.git
    cd stanzact-pc-agent
-   chmod +x setup.sh start.sh new-token.sh
+   chmod +x setup.sh start.sh new-token.sh run-tunnel.sh
    ./setup.sh
    ```
 
@@ -72,12 +72,16 @@ URL the same across restarts, so the connector doesn't have to be added again. T
    ```
 
 3. In `config.json`, keep `auth.mode` as `oauth` and set `auth.public_base_url` to `https://agent.example.com`.
-4. Start the agent, then run the tunnel in another terminal:
+4. Start the agent and the tunnel:
 
    ```bash
-   ./start.sh --mode none
-   cloudflared tunnel run --url http://127.0.0.1:8767 pc-agent
+   ./run-tunnel.sh pc-agent   # named tunnel, your own domain
+   ./run-tunnel.sh            # or a temporary trycloudflare.com URL
+   ./run-tunnel.sh --stop     # stop the agent and tunnel
    ```
+
+   The named tunnel runs in the background and logs to `logs/named-tunnel.log`.
+   `--stop` also stops other `cloudflared` tunnels that point at the same local port.
 
 5. In Claude: **Settings → Connectors → Add custom connector**, URL `https://agent.example.com/mcp`.
 6. Connect, sign in on the consent page (OAuth password, or `admin-token.txt`), and approve.
@@ -105,27 +109,7 @@ If you want a permanent HTTPS URL that never changes across restarts:
    If Funnel is not enabled on your tailnet yet, Tailscale will print an approval link — open it in your browser and click **Enable Funnel**.
    > Want private tailnet-only access instead of public Funnel? Switch `tunnel.expose` to `"private"` in the Dashboard **Settings** tab (uses `tailscale serve`).
 
-### 2. Verified Release Installer (Recommended) or Manual Setup
-Install or upgrade from a **tagged stable release** with **SHA-256 verification before execution** (never runs unverified `main` branch scripts):
-
-```powershell
-# 1. Resolve latest stable tag (or pin an explicit tag like $tag = "v1.5.2")
-$tag = (Invoke-RestMethod "https://api.github.com/repos/Ydnerr/stanzact-pc-agent/releases" | Where-Object { -not $_.draft -and -not $_.prerelease } | Select-Object -First 1).tag_name
-$base = "https://github.com/Ydnerr/stanzact-pc-agent/releases/download/$tag"
-$tmp = New-Item -ItemType Directory -Force (Join-Path $env:TEMP ("gpa_" + [Guid]::NewGuid().ToString("N")))
-Invoke-WebRequest "$base/SHA256SUMS.txt" -OutFile "$tmp\SHA256SUMS.txt" -UseBasicParsing
-Invoke-WebRequest "$base/install-windows.ps1" -OutFile "$tmp\install-windows.ps1" -UseBasicParsing
-$exp = ((Get-Content "$tmp\SHA256SUMS.txt" | Where-Object { $_ -match 'install-windows\.ps1$' }) -split '\s+')[0].ToLowerInvariant()
-if ((Get-FileHash "$tmp\install-windows.ps1" -Algorithm SHA256).Hash.ToLowerInvariant() -ne $exp) { throw "Checksum mismatch!" }
-powershell -NoProfile -ExecutionPolicy Bypass -File "$tmp\install-windows.ps1" -Tag $tag
-```
-
-- **Explicit version**: Pass `-Tag v1.5.2` (or set `$env:GPA_TAG = "v1.5.2"`).
-- **Windows Batch Wrapper**: Download `install-windows.bat` from the desired [GitHub Release](https://github.com/Ydnerr/stanzact-pc-agent/releases) — it downloads and verifies `install-windows.ps1` against `SHA256SUMS.txt` from that same release tag before running.
-- **Upgrade safety**: Existing `config.json`, `secret-token.txt`, `admin-token.txt`, `memory.md`, and user data are backed up to `.upgrade_backup_<timestamp>` and never overwritten. Any checksum mismatch or missing entry aborts immediately.
-- **Integrity scope**: `SHA256SUMS.txt` verifies asset integrity within a tagged GitHub Release; independent cryptographic publisher signing (Sigstore/GPG) is deferred.
-
-Or clone and run manually:
+### 2. Setup
 ```powershell
 git clone https://github.com/Ydnerr/stanzact-pc-agent.git
 cd stanzact-pc-agent
@@ -149,8 +133,8 @@ Open **`http://127.0.0.1:8768`** in your browser and log in with the token in `a
 From here you can toggle **Windows Autostart (ON/OFF)**, set **Access Scope** (`Full` / `Project Folders` / `Apps Only` / `Project + Apps`), configure tool policies, approve `ask` requests, connect external MCP apps, and monitor live logs.
 
 ### 5. Connect to Claude
-1. Open `claude.ai` → **Settings** → **Connected Apps** → **Custom apps** → **Add a custom app**.
-2. **Default (OAuth 2.1 + PKCE `S256`)**: Paste your clean MCP URL: `https://<your-host>.ts.net/mcp` (no secret in the URL). Claude discovers `/.well-known/oauth-protected-resource/mcp`, registers via `/oauth/register`, and opens your local PC Agent consent screen — sign in with your OAuth password (or `admin-token.txt` if no custom password is set via `POST /api/oauth/password`, plus TOTP 2FA if enabled) and click **Approve**.
+1. Open `claude.ai` → **Settings** → **Connectors** → **Add custom connector**.
+2. **Default (OAuth 2.1 + PKCE `S256`)**: Paste your clean MCP URL: `https://<your-host>.ts.net/mcp` (no secret in the URL). Claude discovers `/.well-known/oauth-protected-resource/mcp`, registers via `/oauth/register`, and opens your local Stanzact PC Agent consent screen — sign in with your OAuth password (or `admin-token.txt` if no custom password is set via `POST /api/oauth/password`, plus TOTP 2FA if enabled) and click **Approve**.
    - *Secondary fallback (Legacy Static Token)*: For MCP clients that do not support OAuth 2.1, set `"auth": { "mode": "token" }` in `config.json`, restart the agent, and use `https://<your-host>.ts.net/<TOKEN>/mcp`.
 3. Approve the connection — Claude can now see and invoke your enabled PC tools.
 4. *(Recommended)* Add [agent-skill/SKILL.md](agent-skill/SKILL.md) as a skill so the assistant calls `agent_bootstrap` at session start.
@@ -161,24 +145,11 @@ From here you can toggle **Windows Autostart (ON/OFF)**, set **Access Scope** (`
 
 Works on **Linux Desktop (X11 & Wayland)** and **Headless / VPS servers** using the exact same repository.
 
-### 1. Verified Release Installer or Manual Setup
-Install or upgrade from a **tagged stable release** after verifying `SHA256SUMS.txt` (never executes unverified `main` branch scripts):
-
-```bash
-TAG="$(python3 -c 'import json,urllib.request; rels=json.loads(urllib.request.urlopen("https://api.github.com/repos/Ydnerr/stanzact-pc-agent/releases").read()); print(next(r["tag_name"] for r in rels if not r.get("draft") and not r.get("prerelease")))')"
-BASE="https://github.com/Ydnerr/stanzact-pc-agent/releases/download/${TAG}"
-TMP="$(mktemp -d)" && curl -fsSL "$BASE/SHA256SUMS.txt" -o "$TMP/SHA256SUMS.txt" && curl -fsSL "$BASE/install-linux.sh" -o "$TMP/install-linux.sh"
-(cd "$TMP" && grep ' install-linux\.sh$' SHA256SUMS.txt | sha256sum -c -) && bash "$TMP/install-linux.sh" --tag "$TAG"
-rm -rf "$TMP"
-```
-
-Pass `--tag v1.5.2` (or `GPA_TAG=v1.5.2`) to pin a specific version. Existing `config.json`, tokens, and user files are backed up to `.upgrade_backup_<timestamp>` and preserved.
-
-Or clone and run manually:
+### 1. Setup
 ```bash
 git clone https://github.com/Ydnerr/stanzact-pc-agent.git
 cd stanzact-pc-agent
-chmod +x setup.sh start.sh new-token.sh
+chmod +x setup.sh start.sh new-token.sh run-tunnel.sh
 ./setup.sh
 ```
 > On Ubuntu/Debian/Linux Mint, ensure `python3-venv` is installed (`sudo apt install -y python3-venv`).
@@ -253,7 +224,7 @@ If Claude occasionally drops the MCP connection even in Tailscale mode:
 1. **Use `stateless_http: true` & `keep_alive_timeout: 120` (default since `v1.2.1+`)**: Avoids server-side session-expiry `404` errors (`mcp-session-id` mismatch) and helps survive brief Tailscale DERP network blips. **Note on restarts (`INC-008`):** restarting the agent during an active Claude session can still trigger temporary upstream connector backoff (~20s timeouts or hidden tools until Claude re-polls); avoid full restarts mid-session, or use the Dashboard MCP-only graceful restart (`POST /api/control/restart_mcp`) instead of full teardown/re-apply cycles.
 2. **Prevent PC Sleep / Wi-Fi Power Saving**: On laptops, disable automatic Sleep while plugged in and disable Wi-Fi adapter power-saving mode (or invoke `prevent_sleep(enabled=True)` during long tasks).
 3. **Check Conflicting VPNs**: Other active VPN clients (e.g., Cloudflare WARP, corporate VPNs) can interrupt Tailscale routing; pause them when using Tailscale Funnel.
-4. **Firefox OAuth Linking Blocks**: Firefox Enhanced Tracking Protection can block the cross-origin OAuth redirect chain (`claude.ai` → `*.ts.net/oauth/authorize` → `googleusercontent.com`). Complete the initial Claude OAuth linking in a Chromium-based browser (Chrome/Edge) or temporarily allow the site's redirect exception during linking (without disabling global browser protection); once linked, it continues working in Firefox.
+4. **Firefox OAuth Linking Blocks**: Firefox Enhanced Tracking Protection can block the cross-origin OAuth redirect chain (`claude.ai` → `*.ts.net/oauth/authorize` → `claude.ai`). Complete the initial Claude OAuth linking in a Chromium-based browser (Chrome/Edge) or temporarily allow the site's redirect exception during linking (without disabling global browser protection); once linked, it continues working in Firefox.
 
 ## Security Notice
 
