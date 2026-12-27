@@ -184,6 +184,13 @@ chmod +x setup.sh start.sh new-token.sh run-tunnel.sh
 ./start.sh --stop              # stop all processes cleanly
 ```
 
+To start the agent together with a Cloudflare Tunnel, use `run-tunnel.sh`:
+```bash
+./run-tunnel.sh pc-agent   # your own domain (named tunnel, see "Connect to Claude")
+./run-tunnel.sh            # temporary trycloudflare URL
+./run-tunnel.sh --stop     # stop the agent and tunnel
+```
+
 ### 3. Open Local Admin Dashboard (Local or via SSH Tunnel)
 - **Desktop machine**: open **`http://127.0.0.1:8768`** and sign in with `admin-token.txt`.
 - **Headless / remote server**: forward the localhost port safely over SSH:
