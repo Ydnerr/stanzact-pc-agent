@@ -1581,29 +1581,29 @@
     return state.activeSubTabs[group] || SUBTAB_DEFAULTS[group] || "";
   }
 
-  async function loadSkill(name = "") {
-    if (!$("skillText")) return;
-    const r = await api("/api/agent-skill" + (name ? "?name=" + encodeURIComponent(name) : ""));
+  async function loadSkill() {
+    if (!$("skillList")) return;
+    const r = await api("/api/agent-skill");
     const d = await r.json();
-    if (!r.ok) return showToast(d.error || "Could not load the skill.");
-    $("skillText").value = d.content;
+    if (!r.ok) return showToast(d.error || "Could not load skills.");
     $("skillBadge").textContent = d.used + "/" + d.max;
-    $("skillList").replaceChildren(...d.skills.map((s) => skillRow(s, s.name === d.name)));
+    $("skillList").replaceChildren(...d.skills.map(skillRow));
   }
 
-  function skillRow(skill, selected) {
+  function skillRow(skill) {
     const row = document.createElement("div");
     row.style.cssText = "display:flex;gap:8px;align-items:center;margin-bottom:8px";
     const info = document.createElement("div");
     info.style.cssText = "flex:1;min-width:0";
     const title = document.createElement("strong");
-    title.textContent = skill.name + (skill.builtin ? " (built-in)" : "") + (selected ? " \u2713" : "");
+    title.textContent = skill.name + (skill.builtin ? " (built-in)" : "");
     const desc = document.createElement("div");
     desc.className = "muted";
     desc.textContent = skill.description;
     info.append(title, desc);
-    row.append(info, skillButton("View", () => loadSkill(skill.name)));
-    if (!skill.builtin) row.append(skillButton("Remove", () => removeSkill(skill.name)));
+    row.append(info, skill.builtin
+      ? skillButton("Download", downloadBuiltinSkill)
+      : skillButton("Remove", () => removeSkill(skill.name)));
     return row;
   }
 
@@ -1623,24 +1623,16 @@
     if (r.ok) loadSkill();
   }
 
-  if ($("copySkillBtn")) {
-    $("copySkillBtn").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText($("skillText").value);
-        showToast("SKILL.md copied to clipboard.");
-      } catch (e) {
-        $("skillText").select();
-        showToast("Copy failed. Text is selected, copy it manually.");
-      }
-    });
-    $("downloadSkillBtn").addEventListener("click", () => {
-      const url = URL.createObjectURL(new Blob([$("skillText").value], { type: "text/markdown" }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "SKILL.md";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
+  async function downloadBuiltinSkill() {
+    const r = await api("/api/agent-skill");
+    const d = await r.json();
+    if (!r.ok) return showToast(d.error || "Download failed.");
+    const url = URL.createObjectURL(new Blob([d.content], { type: "text/markdown" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "SKILL.md";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   if ($("uploadSkillBtn")) {
@@ -1648,7 +1640,6 @@
     $("skillFile").addEventListener("change", async () => {
       const files = [...$("skillFile").files];
       $("skillFile").value = "";
-      let last = "";
       let saved = 0;
       const errors = [];
       for (const file of files) {
@@ -1670,11 +1661,11 @@
           d = await r.json();
         }
         if (r.ok && d.unchanged) errors.push(d.name + " is already installed.");
-        else if (r.ok) { saved += 1; last = d.name; }
+        else if (r.ok) saved += 1;
         else errors.push(file.name + ": " + (d.error || "upload failed."));
       }
       if (files.length) showToast(errors.length ? errors.join(" ") : saved + " skill(s) saved.");
-      if (last) loadSkill(last);
+      if (saved) loadSkill();
     });
   }
 
