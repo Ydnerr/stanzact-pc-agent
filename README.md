@@ -125,7 +125,7 @@ in the dashboard (`http://127.0.0.1:8768`).
 
 **Manage it in the dashboard**
 
-Open **Workspace → Skill** to view, copy, download or delete skills, and to upload your own `SKILL.md` files (up to 20 skills, 64 KB each). Each one is saved as `agent-skill/custom/<name>/SKILL.md`, using the `name:` in the file, and is ignored by Git. Uploading a skill with the same name replaces it.
+Open **Workspace → Skill** to see every installed skill, view, copy, download or remove them one by one, and to upload your own `SKILL.md` files (up to 20 skills, 64 KB each). Each one is saved as `agent-skill/custom/<name>/SKILL.md`, using the `name:` in the file, and is ignored by Git. Uploading an identical skill is skipped, and a changed one with the same name asks before replacing it.
 
 **Load uploaded skills**
 

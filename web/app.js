@@ -1588,8 +1588,39 @@
     if (!r.ok) return showToast(d.error || "Could not load the skill.");
     $("skillText").value = d.content;
     $("skillBadge").textContent = d.used + "/" + d.max;
-    $("skillSelect").replaceChildren(...d.skills.map((n) => new Option(n, n, false, n === d.name)));
-    $("deleteSkillBtn").disabled = d.name === d.skills[0];
+    $("skillList").replaceChildren(...d.skills.map((s) => skillRow(s, s.name === d.name)));
+  }
+
+  function skillRow(skill, selected) {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:8px;align-items:center;margin-bottom:8px";
+    const info = document.createElement("div");
+    info.style.cssText = "flex:1;min-width:0";
+    const title = document.createElement("strong");
+    title.textContent = skill.name + (skill.builtin ? " (built-in)" : "") + (selected ? " \u2713" : "");
+    const desc = document.createElement("div");
+    desc.className = "muted";
+    desc.textContent = skill.description;
+    info.append(title, desc);
+    row.append(info, skillButton("View", () => loadSkill(skill.name)));
+    if (!skill.builtin) row.append(skillButton("Remove", () => removeSkill(skill.name)));
+    return row;
+  }
+
+  function skillButton(label, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn-mini";
+    b.textContent = label;
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  async function removeSkill(name) {
+    if (!confirm("Remove the skill " + name + "?")) return;
+    const r = await api("/api/agent-skill?name=" + encodeURIComponent(name), { method: "DELETE" });
+    showToast(r.ok ? "Skill removed." : "Remove failed.");
+    if (r.ok) loadSkill();
   }
 
   if ($("copySkillBtn")) {
@@ -1614,7 +1645,6 @@
 
   if ($("uploadSkillBtn")) {
     $("uploadSkillBtn").addEventListener("click", () => $("skillFile").click());
-    $("skillSelect").addEventListener("change", () => loadSkill($("skillSelect").value));
     $("skillFile").addEventListener("change", async () => {
       const files = [...$("skillFile").files];
       $("skillFile").value = "";
@@ -1626,24 +1656,25 @@
           errors.push(file.name + ": larger than 64 KB.");
           continue;
         }
-        const r = await api("/api/agent-skill", {
+        const content = await file.text();
+        const send = (overwrite) => api("/api/agent-skill", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ content: await file.text() }),
+          body: JSON.stringify({ content, overwrite }),
         });
-        const d = await r.json();
-        if (r.ok) { saved += 1; last = d.name; }
+        let r = await send(false);
+        let d = await r.json();
+        if (r.status === 409 && d.exists) {
+          if (!confirm(d.name + " is already installed with different content. Replace it?")) continue;
+          r = await send(true);
+          d = await r.json();
+        }
+        if (r.ok && d.unchanged) errors.push(d.name + " is already installed.");
+        else if (r.ok) { saved += 1; last = d.name; }
         else errors.push(file.name + ": " + (d.error || "upload failed."));
       }
       if (files.length) showToast(errors.length ? errors.join(" ") : saved + " skill(s) saved.");
       if (last) loadSkill(last);
-    });
-    $("deleteSkillBtn").addEventListener("click", async () => {
-      const name = $("skillSelect").value;
-      if (!confirm("Delete the skill " + name + "?")) return;
-      const r = await api("/api/agent-skill?name=" + encodeURIComponent(name), { method: "DELETE" });
-      showToast(r.ok ? "Skill deleted." : "Delete failed.");
-      if (r.ok) loadSkill();
     });
   }
 

@@ -1805,6 +1805,17 @@ def _skill_name(content: str) -> str:
     return found.group(1).strip() if found else ""
 
 
+def _skill_info(name: str) -> dict[str, Any]:
+    builtin = name == SKILL_BUILTIN
+    path = SKILL_DIR / "SKILL.md" if builtin else SKILL_DIR / "custom" / name / "SKILL.md"
+    try:
+        head = path.read_text(encoding="utf-8")[:4000]
+    except (OSError, UnicodeDecodeError):
+        head = ""
+    found = re.search(r"^description:[ \t]*(.+)$", head, re.M)
+    return {"name": name, "builtin": builtin, "description": found.group(1).strip().strip("\"'") if found else ""}
+
+
 async def api_agent_skill_get(request: Request) -> JSONResponse:
     err = _require_auth(request)
     if err:
@@ -1819,7 +1830,7 @@ async def api_agent_skill_get(request: Request) -> JSONResponse:
     except (OSError, UnicodeDecodeError):
         return JSONResponse({"error": "Could not read the skill."}, status_code=404)
     return JSONResponse({
-        "name": name, "content": content, "skills": [SKILL_BUILTIN, *names],
+        "name": name, "content": content, "skills": [_skill_info(n) for n in (SKILL_BUILTIN, *names)],
         "used": len(names), "max": SKILL_MAX_COUNT,
     })
 
@@ -1844,6 +1855,15 @@ async def api_agent_skill_put(request: Request) -> JSONResponse:
     names = _custom_skills()
     if name not in names and len(names) >= SKILL_MAX_COUNT:
         return JSONResponse({"error": "All 20 skill slots are full. Delete one first."}, status_code=400)
+    if name in names:
+        try:
+            old = (SKILL_DIR / "custom" / name / "SKILL.md").read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            old = None
+        if old is not None and old.replace("\r\n", "\n") == content.replace("\r\n", "\n"):
+            return JSONResponse({"ok": True, "name": name, "unchanged": True})
+        if not body.get("overwrite"):
+            return JSONResponse({"error": "Already installed.", "name": name, "exists": True}, status_code=409)
     try:
         folder = SKILL_DIR / "custom" / name
         folder.mkdir(parents=True, exist_ok=True)
