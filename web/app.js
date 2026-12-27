@@ -1789,7 +1789,7 @@
 
   $("emergencyBtn").addEventListener("click", async () => {
     const ok = confirm(
-      "EMERGENCY KILL!\n\nThis will:\n1. Rotate secret-token.txt (invalidates your old Gemini URL immediately)\n2. Turn off Tailscale Funnel/Serve\n3. Stop MCP Server, Watchdog & Dashboard\n\nContinue?"
+      "EMERGENCY KILL!\n\nThis will:\n1. Rotate secret-token.txt (invalidates your old Claude URL immediately)\n2. Turn off Tailscale Funnel/Serve\n3. Stop MCP Server, Watchdog & Dashboard\n\nContinue?"
     );
     if (!ok) return;
     const r = await api("/api/control/emergency", {

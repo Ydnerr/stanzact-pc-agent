@@ -1,4 +1,4 @@
-"""Cross-platform OS abstraction layer for Gemini PC Agent (Windows + Linux).
+"""Cross-platform OS abstraction layer for Stanzact PC Agent (Windows + Linux).
 
 Centralizes OS-specific operations (metrics, processes, windows, shells,
 file permissions, and autostart) using Python stdlib + lightweight OS tools
@@ -111,7 +111,7 @@ def filter_subprocess_env(explicit_env: dict[str, str] | None = None) -> dict[st
 
     Only allows a predefined safe list of environment variables from os.environ,
     plus any explicit environment variables passed in (which come from config, not secrets).
-    This prevents leaking secrets like GEMINI_AGENT_TOKEN to child processes.
+    This prevents leaking secrets like STANZACT_AGENT_TOKEN to child processes.
     """
     filtered = {}
     for k, v in os.environ.items():
@@ -1372,10 +1372,10 @@ def take_screenshot_pil(*, bbox: tuple[int, int, int, int] | None = None, all_sc
 
 def _windows_autostart_path() -> Path:
     appdata = os.environ.get("APPDATA", "") or str(Path.home() / "AppData" / "Roaming")
-    return Path(appdata) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup" / "Gemini PC Agent.lnk"
+    return Path(appdata) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup" / "Stanzact PC Agent.lnk"
 
 
-LINUX_SYSTEMD_SERVICE = "gemini-pc-agent.service"
+LINUX_SYSTEMD_SERVICE = "stanzact-pc-agent.service"
 
 
 def _linux_systemd_env(env: dict[str, str] | None = None) -> dict[str, str]:
@@ -1527,11 +1527,11 @@ def run_linux_systemd_control(
 
 
 def _linux_systemd_unit_path() -> Path:
-    return Path.home() / ".config" / "systemd" / "user" / "gemini-pc-agent.service"
+    return Path.home() / ".config" / "systemd" / "user" / "stanzact-pc-agent.service"
 
 
 def _linux_xdg_autostart_path() -> Path:
-    return Path.home() / ".config" / "autostart" / "gemini-pc-agent.desktop"
+    return Path.home() / ".config" / "autostart" / "stanzact-pc-agent.desktop"
 
 
 def _systemd_path(value: str | Path) -> str:
@@ -1568,7 +1568,7 @@ def build_linux_systemd_unit(base_dir: Path, python_exe: Path | None = None) -> 
     wd_script = base / "watchdog.py"
     return (
         "[Unit]\n"
-        "Description=Gemini PC Agent Watchdog\n"
+        "Description=Stanzact PC Agent Watchdog\n"
         "After=network-online.target\n"
         "Wants=network-online.target\n\n"
         "[Service]\n"
@@ -1599,7 +1599,7 @@ def build_linux_xdg_desktop(base_dir: Path, python_exe: Path | None = None) -> s
     return (
         "[Desktop Entry]\n"
         "Type=Application\n"
-        "Name=Gemini PC Agent\n"
+        "Name=Stanzact PC Agent\n"
         f"Exec={exec_line}\n"
         f"Path={str(base)}\n"
         "Terminal=false\n"
@@ -1634,12 +1634,12 @@ def autostart_status(base_dir: Path) -> dict[str, Any]:
         return {"enabled": p.exists(), "path": str(p), "backend": "windows_startup"}
 
     unit = _linux_systemd_unit_path()
-    wants = Path.home() / ".config" / "systemd" / "user" / "default.target.wants" / "gemini-pc-agent.service"
+    wants = Path.home() / ".config" / "systemd" / "user" / "default.target.wants" / "stanzact-pc-agent.service"
     if _linux_has_systemd_user():
         enabled = False
         try:
             proc = subprocess.run(
-                ["systemctl", "--user", "is-enabled", "gemini-pc-agent.service"],
+                ["systemctl", "--user", "is-enabled", "stanzact-pc-agent.service"],
                 capture_output=True,
                 text=True,
                 timeout=5,
@@ -1686,7 +1686,7 @@ def set_autostart(base_dir: Path, enabled: bool) -> dict[str, Any]:
             _atomic_write_utf8(unit, content)
             subprocess.run(["systemctl", "--user", "daemon-reload"], capture_output=True, timeout=10)
             proc = subprocess.run(
-                ["systemctl", "--user", "enable", "gemini-pc-agent.service"],
+                ["systemctl", "--user", "enable", "stanzact-pc-agent.service"],
                 capture_output=True,
                 text=True,
                 timeout=10,
@@ -1701,7 +1701,7 @@ def set_autostart(base_dir: Path, enabled: bool) -> dict[str, Any]:
         else:
             # Never pass --now and never invoke stop: disabling autostart must not interrupt live sessions.
             subprocess.run(
-                ["systemctl", "--user", "disable", "gemini-pc-agent.service"],
+                ["systemctl", "--user", "disable", "stanzact-pc-agent.service"],
                 capture_output=True,
                 timeout=10,
             )

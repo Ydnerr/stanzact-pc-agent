@@ -109,7 +109,7 @@ async def isolated_main() -> int:
 
     prev_host = mcp_server.HOST
     prev_token = mcp_server.MCP_TOKEN
-    prev_opt = os.environ.pop("GEMINI_AGENT_ALLOW_UNAUTH_NETWORK", None)
+    prev_opt = os.environ.pop("STANZACT_AGENT_ALLOW_UNAUTH_NETWORK", None)
     build_blocked = False
     try:
         mcp_server.HOST = "0.0.0.0"
@@ -122,7 +122,7 @@ async def isolated_main() -> int:
         mcp_server.HOST = prev_host
         mcp_server.MCP_TOKEN = prev_token
         if prev_opt is not None:
-            os.environ["GEMINI_AGENT_ALLOW_UNAUTH_NETWORK"] = prev_opt
+            os.environ["STANZACT_AGENT_ALLOW_UNAUTH_NETWORK"] = prev_opt
     if not build_blocked:
         failures += 1
     print(f"  {'PASS' if build_blocked else 'FAIL'}  {'build_app non-loopback':26s} -> blocked={build_blocked}")

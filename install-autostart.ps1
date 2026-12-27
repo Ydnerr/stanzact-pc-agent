@@ -1,6 +1,6 @@
 param([switch]$Install, [switch]$Uninstall)
 
-# Register the Gemini PC Agent to start automatically when the user logs in.
+# Register the Stanzact PC Agent to start automatically when the user logs in.
 #
 # Uses the Startup folder (no admin rights needed, unlike Task Scheduler or
 # a Windows service). Runs inside the interactive desktop session, which is
@@ -9,7 +9,7 @@ param([switch]$Install, [switch]$Uninstall)
 $ErrorActionPreference = "Continue"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Startup = [Environment]::GetFolderPath("Startup")
-$Shortcut = Join-Path $Startup "Gemini PC Agent.lnk"
+$Shortcut = Join-Path $Startup "Stanzact PC Agent.lnk"
 
 $shell = New-Object -ComObject WScript.Shell
 
@@ -44,8 +44,8 @@ $sc = $shell.CreateShortcut($Shortcut)
 $sc.TargetPath = "powershell.exe"
 $sc.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Root\start.ps1`""
 $sc.WorkingDirectory = $Root
-$sc.Description = "Gemini Web PC Agent - MCP server + Local Admin Dashboard"
-$sc.IconLocation = "$Root\Gemini Agent - Start.cmd,0"
+$sc.Description = "Claude PC Agent - MCP server + Local Admin Dashboard"
+$sc.IconLocation = "$Root\Stanzact Agent - Start.cmd,0"
 $sc.WindowStyle = 7   # minimized
 $sc.Save()
 

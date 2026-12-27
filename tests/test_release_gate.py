@@ -40,7 +40,7 @@ def _seed_minimal_repo(dst: Path, *, version: str = "1.5.0") -> None:
         (dst / sh_name).write_bytes(b"#!/usr/bin/env bash\necho ok\n")
     (dst / "sample.py").write_text("x = 1\n", encoding="utf-8")
     (dst / ".github" / "workflows" / "release.yml").write_text(
-        'run: python release_gate.py\nrun: gh release create "$TAG" --title "$TAG - Gemini Agent"\n',
+        'run: python release_gate.py\nrun: gh release create "$TAG" --title "$TAG - Stanzact Agent"\n',
         encoding="utf-8",
     )
 
@@ -85,7 +85,7 @@ def run_tests() -> int:
             encoding="utf-8",
         )
         ok_rw, _ = release_gate.validate_release_workflow(base)
-        check("G3: Release workflow without '$TAG - Gemini Agent' rejected", not ok_rw)
+        check("G3: Release workflow without '$TAG - Stanzact Agent' rejected", not ok_rw)
 
     print(f"\n=== M6 Release Gate Checks Finished: FAILS={FAILS} ===")
     return 1 if FAILS else 0

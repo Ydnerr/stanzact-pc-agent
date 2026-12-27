@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Gemini PC Agent - First-Time Setup (Linux)
+#  Stanzact PC Agent - First-Time Setup (Linux)
 #
 #  Run once after cloning/downloading:
 #      chmod +x setup.sh start.sh new-token.sh && ./setup.sh
@@ -10,7 +10,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
-echo "=== Gemini PC Agent Setup (Linux) ==="
+echo "=== Stanzact PC Agent Setup (Linux) ==="
 
 # 1. Verify Python 3.11+ & venv module
 if ! command -v python3 >/dev/null 2>&1; then
@@ -133,4 +133,4 @@ echo "     If running on a headless/remote Linux server, forward the port via SS
 echo "       ssh -L 18768:127.0.0.1:8768 user@your-linux-host"
 echo "       and open http://127.0.0.1:18768 in your local browser."
 echo "  3. Add your project folder(s) under Security -> Profiles & Scope."
-echo "  4. Paste the MCP URL into Gemini Web -> Settings -> Connected Apps -> Add custom app."
+echo "  4. Paste the MCP URL into Claude -> Settings -> Connected Apps -> Add custom app."

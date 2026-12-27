@@ -13,7 +13,7 @@ $TokenFile = Join-Path $Root $(if ($Admin) { "admin-token.txt" } else { "secret-
 
 if ((Test-Path $TokenFile) -and (-not $Force)) {
     Write-Output "Token already exists: $TokenFile"
-    Write-Output "Use -Force to regenerate (you will have to update the URL in Gemini)."
+    Write-Output "Use -Force to regenerate (you will have to update the URL in Claude)."
     exit 0
 }
 

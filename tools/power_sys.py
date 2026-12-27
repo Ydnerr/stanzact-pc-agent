@@ -72,7 +72,7 @@ def register(mcp) -> None:
                 return "ERROR: systemd-inhibit not found on Linux"
             what = "idle:sleep" if keep_display_on else "sleep"
             _INHIBIT_PROC = subprocess.Popen(
-                [inhibit_bin, f"--what={what}", "--who=GeminiPCAgent", "--why=Agent task", "sleep", "infinity"],
+                [inhibit_bin, f"--what={what}", "--who=StanzactPCAgent", "--why=Agent task", "sleep", "infinity"],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 start_new_session=True,

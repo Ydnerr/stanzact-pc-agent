@@ -1,4 +1,4 @@
-r"""Isolated regression suite for M3 — Gemini Web File-Writing Compatibility (T-013, T-014, INC-004).
+r"""Isolated regression suite for M3 — Claude File-Writing Compatibility (T-013, T-014, INC-004).
 
 Covers:
   T1  - Approved local placeholder substitution via write_template_file
@@ -174,7 +174,7 @@ def _isolated_sandbox(tdp: Path):
         stack.enter_context(mock.patch.object(mcp_server._mcp_bridge, "list_external_tools", side_effect=lambda *a, **k: []))
         stack.enter_context(mock.patch.object(tools_productivity, "BASE_DIR", runtime_dir))
         stack.enter_context(mock.patch.object(agent_brain, "RULES_PATH", runtime_dir / "AGENT_RULES.md"))
-        stack.enter_context(mock.patch.dict(os.environ, {"GEMINI_AGENT_TOKEN": fake_mcp_token}))
+        stack.enter_context(mock.patch.dict(os.environ, {"STANZACT_AGENT_TOKEN": fake_mcp_token}))
         yield {
             "root": tdp,
             "runtime": runtime_dir,
@@ -287,7 +287,7 @@ async def run_m3_tests() -> int:
                 "write_template_file",
                 {
                     "path": str(nonstrict_target),
-                    "template": "PORT={{GPA_LOCAL_PORT}} UNK={{UNKNOWN_VAR}} ENV1=$GEMINI_AGENT_TOKEN ENV2=%PATH% ENV3=${HOME}",
+                    "template": "PORT={{GPA_LOCAL_PORT}} UNK={{UNKNOWN_VAR}} ENV1=$STANZACT_AGENT_TOKEN ENV2=%PATH% ENV3=${HOME}",
                     "strict": False,
                 },
             )
@@ -296,7 +296,7 @@ async def run_m3_tests() -> int:
                 "T4: Non-strict keeps unknown & env markers literal while replacing approved",
                 not err
                 and msg_ns.startswith("OK:")
-                and ns_body == "PORT=8767 UNK={{UNKNOWN_VAR}} ENV1=$GEMINI_AGENT_TOKEN ENV2=%PATH% ENV3=${HOME}",
+                and ns_body == "PORT=8767 UNK={{UNKNOWN_VAR}} ENV1=$STANZACT_AGENT_TOKEN ENV2=%PATH% ENV3=${HOME}",
                 ns_body,
             )
 

@@ -79,10 +79,10 @@ foreach ($el in $all) {
     $aid = ($c.AutomationId + "").Trim()
     if (-not $name -and -not $aid) { continue }
     $ctype = $c.ControlType.ProgrammaticName -replace '^ControlType\.', ''
-    if ($env:GEMINI_UIA_TYPE -and $ctype -ine $env:GEMINI_UIA_TYPE) { continue }
-    if ($env:GEMINI_UIA_NAME -and
-        $name.IndexOf($env:GEMINI_UIA_NAME, [StringComparison]::OrdinalIgnoreCase) -lt 0 -and
-        $aid.IndexOf($env:GEMINI_UIA_NAME, [StringComparison]::OrdinalIgnoreCase) -lt 0) { continue }
+    if ($env:STANZACT_UIA_TYPE -and $ctype -ine $env:STANZACT_UIA_TYPE) { continue }
+    if ($env:STANZACT_UIA_NAME -and
+        $name.IndexOf($env:STANZACT_UIA_NAME, [StringComparison]::OrdinalIgnoreCase) -lt 0 -and
+        $aid.IndexOf($env:STANZACT_UIA_NAME, [StringComparison]::OrdinalIgnoreCase) -lt 0) { continue }
     $r = $c.BoundingRectangle
     if ([double]::IsInfinity($r.Width) -or [double]::IsNaN($r.Width) -or $r.Width -le 1 -or $r.Height -le 1) { continue }
     $cx = [int]($r.X + $r.Width / 2)
@@ -135,8 +135,8 @@ def _query_ui_elements(
         timeout=20,
         creationflags=CREATE_NO_WINDOW,
         env=pos.filter_subprocess_env({
-            "GEMINI_UIA_NAME": _clean_filter(name_filter),
-            "GEMINI_UIA_TYPE": _clean_filter(control_type),
+            "STANZACT_UIA_NAME": _clean_filter(name_filter),
+            "STANZACT_UIA_TYPE": _clean_filter(control_type),
         }),
     )
     raw = (proc.stdout or "").strip()

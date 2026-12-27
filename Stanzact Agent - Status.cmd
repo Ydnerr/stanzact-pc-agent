@@ -1,16 +1,16 @@
 @echo off
 REM ============================================================
-REM  Gemini PC Agent - Status / Health Check
+REM  Stanzact PC Agent - Status / Health Check
 REM  Shows whether the MCP server, Admin Dashboard, Watchdog,
 REM  and tunnel are alive. Stays open until you press a key.
 REM ============================================================
 setlocal
 cd /d "%~dp0"
-title Gemini PC Agent - Status
+title Stanzact PC Agent - Status
 
 echo.
 echo  ========================================================
-echo   Gemini PC Agent  -  Health ^& Status Check
+echo   Stanzact PC Agent  -  Health ^& Status Check
 echo  ========================================================
 echo.
 
@@ -27,8 +27,8 @@ echo.
 echo  --------------------------------------------------------
 echo   Quick Actions
 echo  --------------------------------------------------------
-echo   - Start / Restart : Double-click "Gemini Agent - Start.cmd"
-echo   - Stop All        : Double-click "Gemini Agent - Stop.cmd"
+echo   - Start / Restart : Double-click "Stanzact Agent - Start.cmd"
+echo   - Stop All        : Double-click "Stanzact Agent - Stop.cmd"
 echo  --------------------------------------------------------
 echo.
 echo  Press any key to close this window...

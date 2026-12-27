@@ -11,7 +11,7 @@ Verifies:
   3. `ProcessSupervisor.start_job()` enforces the guard for PowerShell commands before spawning
      processes or creating job logs, while leaving cmd/bash/sh unaffected and executing safe
      single-quoted PowerShell strings with backticks intact.
-  4. Agent guidance is present in run_command, start_job, agent_brain, and gemini-web-skill/SKILL.md.
+  4. Agent guidance is present in run_command, start_job, agent_brain, and agent-skill/SKILL.md.
   5. Zero production runtime delta.
 """
 
@@ -255,9 +255,9 @@ def run_guidance_checks() -> None:
         "D3: agent_brain coding preset includes Windows PowerShell quoting principle",
         "Windows PowerShell quoting" in coding_rules and "--body-file" in coding_rules,
     )
-    skill_md = (ROOT / "gemini-web-skill" / "SKILL.md").read_text(encoding="utf-8")
+    skill_md = (ROOT / "agent-skill" / "SKILL.md").read_text(encoding="utf-8")
     check(
-        "D4: gemini-web-skill/SKILL.md documents Windows PowerShell quoting safety",
+        "D4: agent-skill/SKILL.md documents Windows PowerShell quoting safety",
         "Windows PowerShell quoting safety" in skill_md and "--body-file" in skill_md,
     )
 

@@ -33,8 +33,8 @@ from tests._isolated_harness import (
     verify_zero_production_delta,
 )
 
-GEMINI_REDIRECT_HOST = "oauth-redirect.googleusercontent.com"
-GEMINI_REDIRECT_URI = f"https://{GEMINI_REDIRECT_HOST}/r/gemini-custom-app-01"
+STANZACT_REDIRECT_HOST = "claude.ai"
+STANZACT_REDIRECT_URI = f"https://{STANZACT_REDIRECT_HOST}/api/mcp/auth_callback"
 PUBLIC_HOST = "my-pc.example-tailnet.ts.net"
 PUBLIC_BASE = f"https://{PUBLIC_HOST}"
 
@@ -242,9 +242,9 @@ def run_tests() -> int:
             # 4. RFC 7591 Dynamic Client Registration allowlist (fail-closed)
             bad_uris = [
                 "https://evil.example.com/callback",
-                f"http://{GEMINI_REDIRECT_HOST}/r/insecure",
-                f"https://{GEMINI_REDIRECT_HOST}/not-allowed-path",
-                f"https://{GEMINI_REDIRECT_HOST}/r/frag#boom",
+                f"http://{STANZACT_REDIRECT_HOST}/r/insecure",
+                f"https://{STANZACT_REDIRECT_HOST}/not-allowed-path",
+                f"https://{STANZACT_REDIRECT_HOST}/r/frag#boom",
             ]
             bad_dcr_statuses = [
                 client.post("/oauth/register", json={"client_name": "Evil", "redirect_uris": [u]}).status_code
@@ -255,15 +255,15 @@ def run_tests() -> int:
             r_dcr = client.post(
                 "/oauth/register",
                 json={
-                    "client_name": "Gemini Web",
-                    "redirect_uris": [GEMINI_REDIRECT_URI],
+                    "client_name": "Claude",
+                    "redirect_uris": [STANZACT_REDIRECT_URI],
                     "token_endpoint_auth_method": "none",
                 },
             )
             dcr_data = r_dcr.json()
             client_id = str(dcr_data.get("client_id") or "")
             check(
-                "DCR accepts official Gemini redirect URI",
+                "DCR accepts official Claude redirect URI",
                 r_dcr.status_code == 201 and client_id.startswith("gpa_cli_"),
                 f"client_id={client_id[:16]}...",
             )
@@ -284,7 +284,7 @@ def run_tests() -> int:
             # 5. Authorize endpoint protections
             r_unk = client.get(
                 "/oauth/authorize",
-                params={"response_type": "code", "client_id": "unknown", "redirect_uri": GEMINI_REDIRECT_URI},
+                params={"response_type": "code", "client_id": "unknown", "redirect_uri": STANZACT_REDIRECT_URI},
                 follow_redirects=False,
             )
             check("authorize blocks unknown client_id (no redirect)", r_unk.status_code == 400)
@@ -294,7 +294,7 @@ def run_tests() -> int:
                 params={
                     "response_type": "code",
                     "client_id": client_id,
-                    "redirect_uri": GEMINI_REDIRECT_URI,
+                    "redirect_uri": STANZACT_REDIRECT_URI,
                     "code_challenge": "plain-not-allowed",
                     "code_challenge_method": "plain",
                     "state": "st_nopkce",
@@ -312,7 +312,7 @@ def run_tests() -> int:
                 params={
                     "response_type": "code",
                     "client_id": client_id,
-                    "redirect_uri": GEMINI_REDIRECT_URI,
+                    "redirect_uri": STANZACT_REDIRECT_URI,
                     "code_challenge": c_tmp,
                     "code_challenge_method": "S256",
                     "state": "st_hdr",
@@ -373,7 +373,7 @@ def run_tests() -> int:
                 params={
                     "response_type": "code",
                     "client_id": client_id,
-                    "redirect_uri": GEMINI_REDIRECT_URI,
+                    "redirect_uri": STANZACT_REDIRECT_URI,
                     "code_challenge": c_totp,
                     "code_challenge_method": "S256",
                     "state": "st_totp",
@@ -409,7 +409,7 @@ def run_tests() -> int:
             code_1, verifier_1, _ = _complete_auth_code_flow(
                 client,
                 client_id=client_id,
-                redirect_uri=GEMINI_REDIRECT_URI,
+                redirect_uri=STANZACT_REDIRECT_URI,
                 password="MyUltraSecretOAuthPass!2026",
                 totp_code=security.totp_code(totp_secret),
                 state="st_full_1",
@@ -422,7 +422,7 @@ def run_tests() -> int:
                     "grant_type": "authorization_code",
                     "client_id": client_id,
                     "code": code_1,
-                    "redirect_uri": GEMINI_REDIRECT_URI,
+                    "redirect_uri": STANZACT_REDIRECT_URI,
                     "code_verifier": "x" * 50,
                 },
             )
@@ -434,7 +434,7 @@ def run_tests() -> int:
                     "grant_type": "authorization_code",
                     "client_id": client_id,
                     "code": code_1,
-                    "redirect_uri": GEMINI_REDIRECT_URI,
+                    "redirect_uri": STANZACT_REDIRECT_URI,
                     "code_verifier": verifier_1,
                     "resource": "https://other-host.example/mcp",
                 },
@@ -447,7 +447,7 @@ def run_tests() -> int:
                     "grant_type": "authorization_code",
                     "client_id": client_id,
                     "code": code_1,
-                    "redirect_uri": GEMINI_REDIRECT_URI,
+                    "redirect_uri": STANZACT_REDIRECT_URI,
                     "code_verifier": verifier_1,
                     "resource": f"{PUBLIC_BASE}/mcp",
                 },
@@ -484,7 +484,7 @@ def run_tests() -> int:
                     "grant_type": "authorization_code",
                     "client_id": client_id,
                     "code": code_1,
-                    "redirect_uri": GEMINI_REDIRECT_URI,
+                    "redirect_uri": STANZACT_REDIRECT_URI,
                     "code_verifier": verifier_1,
                 },
             )
@@ -502,7 +502,7 @@ def run_tests() -> int:
             code_2, verifier_2, _ = _complete_auth_code_flow(
                 client,
                 client_id=client_id,
-                redirect_uri=GEMINI_REDIRECT_URI,
+                redirect_uri=STANZACT_REDIRECT_URI,
                 password="MyUltraSecretOAuthPass!2026",
                 totp_code=security.totp_code(totp_secret),
                 state="st_full_2",
@@ -513,7 +513,7 @@ def run_tests() -> int:
                     "grant_type": "authorization_code",
                     "client_id": client_id,
                     "code": code_2,
-                    "redirect_uri": GEMINI_REDIRECT_URI,
+                    "redirect_uri": STANZACT_REDIRECT_URI,
                     "code_verifier": verifier_2,
                 },
             )
@@ -580,7 +580,7 @@ def run_tests() -> int:
                 "/oauth/register",
                 json={
                     "client_name": "Other Client",
-                    "redirect_uris": [GEMINI_REDIRECT_URI],
+                    "redirect_uris": [STANZACT_REDIRECT_URI],
                     "token_endpoint_auth_method": "none",
                 },
             )
@@ -588,7 +588,7 @@ def run_tests() -> int:
             code_2b, verifier_2b, _ = _complete_auth_code_flow(
                 client,
                 client_id=client_id,
-                redirect_uri=GEMINI_REDIRECT_URI,
+                redirect_uri=STANZACT_REDIRECT_URI,
                 password="MyUltraSecretOAuthPass!2026",
                 totp_code=security.totp_code(totp_secret),
                 state="st_full_2b",
@@ -599,7 +599,7 @@ def run_tests() -> int:
                     "grant_type": "authorization_code",
                     "client_id": client_id,
                     "code": code_2b,
-                    "redirect_uri": GEMINI_REDIRECT_URI,
+                    "redirect_uri": STANZACT_REDIRECT_URI,
                     "code_verifier": verifier_2b,
                 },
             ).json()["refresh_token"]
@@ -627,7 +627,7 @@ def run_tests() -> int:
             code_2c, verifier_2c, _ = _complete_auth_code_flow(
                 client,
                 client_id=client_id,
-                redirect_uri=GEMINI_REDIRECT_URI,
+                redirect_uri=STANZACT_REDIRECT_URI,
                 password="MyUltraSecretOAuthPass!2026",
                 totp_code=security.totp_code(totp_secret),
                 state="st_full_2c",
@@ -638,7 +638,7 @@ def run_tests() -> int:
                     "grant_type": "authorization_code",
                     "client_id": client_id,
                     "code": code_2c,
-                    "redirect_uri": GEMINI_REDIRECT_URI,
+                    "redirect_uri": STANZACT_REDIRECT_URI,
                     "code_verifier": verifier_2c,
                 },
             ).json()["refresh_token"]
@@ -665,7 +665,7 @@ def run_tests() -> int:
             code_3, verifier_3, _ = _complete_auth_code_flow(
                 client,
                 client_id=client_id,
-                redirect_uri=GEMINI_REDIRECT_URI,
+                redirect_uri=STANZACT_REDIRECT_URI,
                 password="MyUltraSecretOAuthPass!2026",
                 totp_code=security.totp_code(totp_secret),
                 state="st_full_3",
@@ -676,7 +676,7 @@ def run_tests() -> int:
                     "grant_type": "authorization_code",
                     "client_id": client_id,
                     "code": code_3,
-                    "redirect_uri": GEMINI_REDIRECT_URI,
+                    "redirect_uri": STANZACT_REDIRECT_URI,
                     "code_verifier": verifier_3,
                 },
             ).json()["access_token"]
@@ -692,7 +692,7 @@ def run_tests() -> int:
             code_4, verifier_4, _ = _complete_auth_code_flow(
                 client,
                 client_id=client_id,
-                redirect_uri=GEMINI_REDIRECT_URI,
+                redirect_uri=STANZACT_REDIRECT_URI,
                 password="MyUltraSecretOAuthPass!2026",
                 totp_code=security.totp_code(totp_secret),
                 state="st_full_4",
@@ -703,7 +703,7 @@ def run_tests() -> int:
                     "grant_type": "authorization_code",
                     "client_id": client_id,
                     "code": code_4,
-                    "redirect_uri": GEMINI_REDIRECT_URI,
+                    "redirect_uri": STANZACT_REDIRECT_URI,
                     "code_verifier": verifier_4,
                 },
             ).json()["access_token"]
@@ -742,7 +742,7 @@ def run_tests() -> int:
             sample_page = oauth_server._render_consent_page(
                 client_name="Google",
                 client_id="gpa_cli_test",
-                redirect_uri=GEMINI_REDIRECT_URI,
+                redirect_uri=STANZACT_REDIRECT_URI,
                 scope="mcp:tools",
                 csrf_token="csrf_test",
             )

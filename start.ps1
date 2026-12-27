@@ -1,5 +1,5 @@
 # =============================================================================
-#  Gemini PC Agent - start / stop / status / doctor
+#  Stanzact PC Agent - start / stop / status / doctor
 #
 #  Usage:
 #     powershell -ExecutionPolicy Bypass -File start.ps1
@@ -185,9 +185,9 @@ function Stop-ProcessesGracefully {
     Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'" -ErrorAction SilentlyContinue |
         ForEach-Object {
             $cl = $_.CommandLine
-            if ($cl -like '*Gemini-PC-Agent*watchdog.py*') { [void]$watchdogPids.Add([int]$_.ProcessId) }
-            elseif ($cl -like '*Gemini-PC-Agent*server.py*') { [void]$serverPids.Add([int]$_.ProcessId) }
-            elseif ($cl -like '*Gemini-PC-Agent*admin.py*') { [void]$adminPids.Add([int]$_.ProcessId) }
+            if ($cl -like '*Stanzact-PC-Agent*watchdog.py*') { [void]$watchdogPids.Add([int]$_.ProcessId) }
+            elseif ($cl -like '*Stanzact-PC-Agent*server.py*') { [void]$serverPids.Add([int]$_.ProcessId) }
+            elseif ($cl -like '*Stanzact-PC-Agent*admin.py*') { [void]$adminPids.Add([int]$_.ProcessId) }
         }
 
     if ($IncludeTunnel) {
@@ -257,7 +257,7 @@ function Stop-ProcessesGracefully {
 
 
 function Stop-Agent {
-    Write-Output "Stopping Gemini PC Agent..."
+    Write-Output "Stopping Stanzact PC Agent..."
     Stop-ProcessesGracefully -IncludeTunnel:($Mode -eq "cloudflare") -VerboseOutput
 
     if ($Mode -eq "tailscale" -and (Test-Path $TailscaleExe) -and $PythonExe) {
@@ -313,7 +313,7 @@ if ($Status) {
     # The server can outlive the watchdog, so report that state explicitly.
     if (-not $watchdogAlive) {
         $srvProc = Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
-            Where-Object { $_.CommandLine -like "*Gemini-PC-Agent*server.py*" } |
+            Where-Object { $_.CommandLine -like "*Stanzact-PC-Agent*server.py*" } |
             Select-Object -First 1
         if ($srvProc) {
             Write-Output "MCPServer: running (UNSUPERVISED) PID=$($srvProc.ProcessId)"
@@ -378,10 +378,10 @@ if ($AdminEnabled -and (-not (Test-Path $AdminTokenFile))) {
 
 # --- token -------------------------------------------------------------------
 # If secret-token.txt exists, the server requires it. Otherwise the endpoint is open.
-$env:GEMINI_AGENT_TOKEN = ""
+$env:STANZACT_AGENT_TOKEN = ""
 if (Test-Path $TokenFile) {
     $tok = (Get-Content $TokenFile -Raw).Trim()
-    if ($tok) { $env:GEMINI_AGENT_TOKEN = $tok }
+    if ($tok) { $env:STANZACT_AGENT_TOKEN = $tok }
 }
 
 # --- tunnel preflight (BEFORE stopping any running agent) --------------------
@@ -548,7 +548,7 @@ if (-not $ready) {
 # WMI returns the PID of the cmd.exe wrapper, so resolve the real python PIDs
 # by matching the command line (newest first).
 $serverPid = (Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
-    Where-Object { $_.CommandLine -like "*Gemini-PC-Agent*server.py*" } |
+    Where-Object { $_.CommandLine -like "*Stanzact-PC-Agent*server.py*" } |
     Sort-Object CreationDate -Descending | Select-Object -First 1).ProcessId
 
 $adminPid = $null
@@ -558,12 +558,12 @@ if ($AdminEnabled) {
         Start-Sleep -Milliseconds 300
     }
     $adminPid = (Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
-        Where-Object { $_.CommandLine -like "*Gemini-PC-Agent*admin.py*" } |
+        Where-Object { $_.CommandLine -like "*Stanzact-PC-Agent*admin.py*" } |
         Sort-Object CreationDate -Descending | Select-Object -First 1).ProcessId
 }
 
 $watchdogRealPid = (Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'" -ErrorAction SilentlyContinue |
-    Where-Object { $_.CommandLine -like "*Gemini-PC-Agent*watchdog.py*" } |
+    Where-Object { $_.CommandLine -like "*Stanzact-PC-Agent*watchdog.py*" } |
     Sort-Object CreationDate -Descending | Select-Object -First 1).ProcessId
 if ($watchdogRealPid) { $watchdogPid = $watchdogRealPid }
 
@@ -595,20 +595,20 @@ if ($publicUrl) {
     if ($AuthMode -eq "oauth") {
         # OAuth 2.1 mode: non-secret canonical /mcp URL (never embed static tokens in URL)
         $mcpUrl = "$publicUrl/mcp"
-    } elseif ($env:GEMINI_AGENT_TOKEN) {
+    } elseif ($env:STANZACT_AGENT_TOKEN) {
         # token as path prefix: works even when the client drops headers/query
-        $mcpUrl = "$publicUrl/$($env:GEMINI_AGENT_TOKEN)/mcp"
+        $mcpUrl = "$publicUrl/$($env:STANZACT_AGENT_TOKEN)/mcp"
     } else {
         $mcpUrl = "$publicUrl/mcp"
     }
-    # UTF8 without BOM so the URL pastes cleanly into Gemini
+    # UTF8 without BOM so the URL pastes cleanly into Claude
     [System.IO.File]::WriteAllText($UrlFile, $mcpUrl, (New-Object System.Text.UTF8Encoding $false))
     Restrict-SensitiveFileAcl -Path $UrlFile
     # Clipboard: Set-Clipboard in PowerShell 5.1 uses delayed OLE rendering and
     # loses the data when this process exits. Use the native clip.exe instead.
     # Piping appends CRLF, so redirect a BOM-less temp file for an exact copy.
     try {
-        $clipTmp = Join-Path $env:TEMP "gemini_clip_$([guid]::NewGuid().ToString('N')).txt"
+        $clipTmp = Join-Path $env:TEMP "stanzact_clip_$([guid]::NewGuid().ToString('N')).txt"
         [System.IO.File]::WriteAllText($clipTmp, $mcpUrl, (New-Object System.Text.UTF8Encoding $false))
         cmd /c "clip < `"$clipTmp`"" | Out-Null
         Remove-Item $clipTmp -Force -ErrorAction SilentlyContinue
@@ -628,7 +628,7 @@ if ($Mode -eq "cloudflare") { Write-Output "Tunnel: running  PID=$tunnelPid" }
 Write-Output "PublicURL: $publicUrl"
 Write-Output "MCP_Endpoint: $mcpUrl"
 Write-Output "Health: $publicUrl/health"
-Write-Output "Auth: $(if ($AuthMode -eq 'oauth') { 'OAuth 2.1 (PKCE + login)' } elseif ($env:GEMINI_AGENT_TOKEN) { 'token required' } else { 'NONE (open endpoint)' })"
+Write-Output "Auth: $(if ($AuthMode -eq 'oauth') { 'OAuth 2.1 (PKCE + login)' } elseif ($env:STANZACT_AGENT_TOKEN) { 'token required' } else { 'NONE (open endpoint)' })"
 Write-Output "Clipboard: MCP URL copied"
 Write-Output "StateFile: $StateFile"
 Write-Output "============="

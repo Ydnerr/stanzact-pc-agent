@@ -1,5 +1,5 @@
 """
-Authoritative Tool Registry for Gemini PC Agent (Phase 0 Security Hardening).
+Authoritative Tool Registry for Stanzact PC Agent (Phase 0 Security Hardening).
 
 Provides a single source of truth for ALL tools (built-in + external MCP) with:
 - Explicit risk_tier: "read_only" | "mutating" | "destructive"

@@ -1,10 +1,10 @@
-"""OAuth 2.1 Authorization Server & Protected Resource Metadata for Gemini PC Agent.
+"""OAuth 2.1 Authorization Server & Protected Resource Metadata for Stanzact PC Agent.
 
-Implements MCP Authorization for Gemini Web Custom Apps (zero external dependencies
+Implements MCP Authorization for Claude Custom Apps (zero external dependencies
 beyond Starlette + Python stdlib):
   - RFC 9728: Protected Resource Metadata (`/.well-known/oauth-protected-resource[/mcp]`)
   - RFC 8414: Authorization Server Metadata (`/.well-known/oauth-authorization-server`)
-  - RFC 7591: Dynamic Client Registration (`POST /oauth/register`) with strict Gemini
+  - RFC 7591: Dynamic Client Registration (`POST /oauth/register`) with strict Claude
               OAuth redirect URI allowlist (fail-closed)
   - OAuth 2.1: Authorization Code flow with mandatory PKCE S256 (`GET/POST /oauth/authorize`),
                interactive local password/admin-token + optional TOTP 2FA login & consent
@@ -67,14 +67,6 @@ ALLOWED_SCOPES = ("mcp:tools",)
 CLAUDE_REDIRECT_HOSTS = frozenset({"claude.ai", "claude.com"})
 CLAUDE_REDIRECT_PATH = "/api/mcp/auth_callback"
 
-# Official Google Gemini Web OAuth redirect hosts (strictly HTTPS + /r/ or /a/ path)
-DEFAULT_GOOGLE_REDIRECT_HOSTS = frozenset(
-    {
-        "oauth-redirect.googleusercontent.com",
-        "oauth-redirect-sandbox.googleusercontent.com",
-        "oauth-redirect-test.googleusercontent.com",
-    }
-)
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost"})
 
 _CODE_CHALLENGE_RE = re.compile(r"^[A-Za-z0-9\-_]{43,128}$")
@@ -465,14 +457,6 @@ def is_redirect_uri_allowed(uri: str) -> tuple[bool, str]:
             return False, "loopback redirect_uri must use http or https"
         return True, ""
 
-    # Official Google Gemini Web OAuth redirect hosts
-    if host in DEFAULT_GOOGLE_REDIRECT_HOSTS:
-        if scheme != "https":
-            return False, "Google redirect_uri must use https"
-        if not (path.startswith("/r/") or path.startswith("/a/")):
-            return False, "Google redirect_uri path must start with /r/ or /a/"
-        return True, ""
-
     # Claude custom connector callback (stricter than the extra-hosts list below)
     if host in CLAUDE_REDIRECT_HOSTS:
         if scheme != "https":
@@ -497,7 +481,7 @@ def is_redirect_uri_allowed(uri: str) -> tuple[bool, str]:
 
 def _client_ip(request: Request) -> str:
     peer_ip = request.client.host if request.client else "127.0.0.1"
-    trust_proxy = os.environ.get("GEMINI_AGENT_TRUST_PROXY_HEADERS", "").strip().lower() in (
+    trust_proxy = os.environ.get("STANZACT_AGENT_TRUST_PROXY_HEADERS", "").strip().lower() in (
         "1",
         "true",
         "yes",
@@ -628,7 +612,7 @@ async def well_known_authorization_server(request: Request) -> JSONResponse:
 
 
 async def oauth_register(request: Request) -> JSONResponse:
-    """RFC 7591 Dynamic Client Registration with strict Gemini redirect URI allowlist."""
+    """RFC 7591 Dynamic Client Registration with strict Claude redirect URI allowlist."""
     ip = _client_ip(request)
     now = time.time()
     recent_dcr = [t for t in _dcr_hits.get(ip, []) if now - t < 3600]
@@ -866,7 +850,7 @@ button{{flex:1;padding:10px 14px;border-radius:8px;border:1px solid transparent;
         headers={
             "X-Frame-Options": "DENY",
             # Omit form-action: Chromium enforces form-action across post-submit 302 redirect chains
-            # (breaking OAuth redirects like oauth-redirect.googleusercontent.com -> gemini.google.com).
+            # (breaking OAuth redirects like the client callback after the consent POST).
             # Zero-JS + base-uri 'none' + frame-ancestors 'none' protects the static consent form.
             "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
             "Cache-Control": "no-store",
@@ -1437,7 +1421,7 @@ class OAuthBearerMiddleware:
         headers = {k.decode("latin1").lower(): v.decode("latin1") for k, v in scope.get("headers", [])}
         base = resolve_public_base_url(headers=headers)
         meta_url = f"{base}/.well-known/oauth-protected-resource/mcp"
-        www_auth = f'Bearer realm="GeminiPCAgent", resource_metadata="{meta_url}", scope="{DEFAULT_SCOPE}"'
+        www_auth = f'Bearer realm="StanzactPCAgent", resource_metadata="{meta_url}", scope="{DEFAULT_SCOPE}"'
 
         method = str(scope.get("method", "")).upper()
         if method == "HEAD" and path == "/mcp":

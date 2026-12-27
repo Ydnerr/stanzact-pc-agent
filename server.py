@@ -1,11 +1,11 @@
 """
-Gemini Web -> PC Agent : MCP server for full Windows control.
+Claude -> PC Agent : MCP server for full Windows control.
 
-Exposes the local PC to Gemini Web (Custom App / Developer Mode) over HTTPS
+Exposes the local PC to Claude (Custom App / Developer Mode) over HTTPS
 via a Cloudflare Quick Tunnel.
 
 Transports served on the SAME port:
-  - Streamable HTTP : POST/GET/DELETE /mcp      (preferred by Gemini)
+  - Streamable HTTP : POST/GET/DELETE /mcp      (preferred by Claude)
   - SSE              : GET /sse + /messages/     (legacy fallback)
 
 Run:
@@ -81,8 +81,8 @@ from tools import window_ext as _tools_window_ext
 # Configuration
 # --------------------------------------------------------------------------
 
-HOST = os.environ.get("GEMINI_AGENT_HOST", "127.0.0.1")
-PORT = int(os.environ.get("GEMINI_AGENT_PORT", "8767"))
+HOST = os.environ.get("STANZACT_AGENT_HOST", "127.0.0.1")
+PORT = int(os.environ.get("STANZACT_AGENT_PORT", "8767"))
 
 # Command-line override: python server.py [PORT] [HOST]
 # (WMI-spawned processes do not inherit environment variables reliably)
@@ -98,8 +98,8 @@ SHOTS_DIR.mkdir(parents=True, exist_ok=True)
 LOGS_DIR.mkdir(parents=True, exist_ok=True)
 ACTION_LOG = LOGS_DIR / "actions.log"
 
-# Optional shared secret. Leave empty for an open endpoint (Gemini: no auth).
-MCP_TOKEN = os.environ.get("GEMINI_AGENT_TOKEN", "").strip()
+# Optional shared secret. Leave empty for an open endpoint (Claude: no auth).
+MCP_TOKEN = os.environ.get("STANZACT_AGENT_TOKEN", "").strip()
 
 # Version of the `mcp` package actually in use. This server is written against
 # the FastMCP API of mcp 1.x; mcp 2.x renamed FastMCP -> MCPServer and broke
@@ -1603,7 +1603,7 @@ def safe_workspace_cleanup(folder: str = "") -> str:
 
 
 class BearerTokenMiddleware:
-    """Optional shared-secret gate (only active when GEMINI_AGENT_TOKEN is set).
+    """Optional shared-secret gate (only active when STANZACT_AGENT_TOKEN is set).
 
     Accepts the token in any of these ways, because different MCP clients
     support different mechanisms:
@@ -1612,7 +1612,7 @@ class BearerTokenMiddleware:
       2. Query string          ->  "https://host/mcp?token=<token>"
       3. Path prefix           ->  "https://host/<token>/mcp"
 
-    Option 3 exists because Gemini's connector may not forward custom headers
+    Option 3 exists because Claude's connector may not forward custom headers
     or query strings when it appends the MCP path to the configured URL.
     """
 
@@ -1916,7 +1916,7 @@ def validate_startup_auth_binding(
     if use_oauth or bool((mcp_token or "").strip()) or _is_loopback_host(host):
         return True, ""
     if allow_unauth_network is None:
-        allow_unauth = os.environ.get("GEMINI_AGENT_ALLOW_UNAUTH_NETWORK", "").strip().lower() in (
+        allow_unauth = os.environ.get("STANZACT_AGENT_ALLOW_UNAUTH_NETWORK", "").strip().lower() in (
             "1",
             "true",
             "yes",
@@ -1928,8 +1928,8 @@ def validate_startup_auth_binding(
     return (
         False,
         f"Refusing to bind non-loopback host '{host}' without authentication "
-        "(set GEMINI_AGENT_TOKEN, enable OAuth 2.1, bind 127.0.0.1, or opt in explicitly "
-        "with GEMINI_AGENT_ALLOW_UNAUTH_NETWORK=1).",
+        "(set STANZACT_AGENT_TOKEN, enable OAuth 2.1, bind 127.0.0.1, or opt in explicitly "
+        "with STANZACT_AGENT_ALLOW_UNAUTH_NETWORK=1).",
     )
 
 

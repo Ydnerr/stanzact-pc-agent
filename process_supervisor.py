@@ -1,4 +1,4 @@
-"""Shared cross-platform async Process Supervisor for Gemini PC Agent.
+"""Shared cross-platform async Process Supervisor for Stanzact PC Agent.
 
 Consolidates shell command execution, background jobs, and scheduled/manual tasks
 behind one non-blocking execution engine (Milestone M2: INC-002, INC-003, INC-006):

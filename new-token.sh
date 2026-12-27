@@ -41,7 +41,7 @@ fi
 
 if [[ -f "$TOKEN_FILE" && "$FORCE" -ne 1 ]]; then
   echo "Token already exists: $TOKEN_FILE"
-  echo "Use --force to regenerate (you will have to update the URL in Gemini)."
+  echo "Use --force to regenerate (you will have to update the URL in Claude)."
   exit 0
 fi
 

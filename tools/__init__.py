@@ -1,1 +1,1 @@
-"""Incremental MCP tool extensions for Gemini PC Agent (Fase 3+)."""
+"""Incremental MCP tool extensions for Stanzact PC Agent (Fase 3+)."""

@@ -1,6 +1,6 @@
 # Security Guide
 
-**Gemini PC Agent** grants an AI assistant powerful control over your Windows PC (shell commands, file edits, GUI automation, browser control). Follow these rules to keep your machine safe:
+**Stanzact PC Agent** grants an AI assistant powerful control over your Windows PC (shell commands, file edits, GUI automation, browser control). Follow these rules to keep your machine safe:
 
 ## Core Protections Built In
 1. **Separate Tokens**:
@@ -43,12 +43,11 @@ rebinding TOCTOU:
   origin allowlist + authentication gate in `evaluate_url`. Chromium bypasses
   its proxy for loopback; the proxy also blocks loopback as defense in depth.
 
-See `docs/DECISION-LOG.md` (`ADR-001`) for the full design, trade-offs, and test
-strategy (`DNS-001`..`DNS-022`).
+
 
 ## Shell Execution & OS User Boundary
 
 - Project-scope enforcement (`allowed_projects`) and command denylists are **defense-in-depth guardrails**, not a kernel/VM sandbox. Any tool execution runs with the privileges of the OS user running `server.py`.
-- Run Gemini PC Agent under a dedicated unprivileged OS account without passwordless `sudo` when exposing it remotely, keep secrets outside `allowed_projects`, and keep `run_command` set to `ask` or `deny` unless interactive supervision is intended.
+- Run Stanzact PC Agent under a dedicated unprivileged OS account without passwordless `sudo` when exposing it remotely, keep secrets outside `allowed_projects`, and keep `run_command` set to `ask` or `deny` unless interactive supervision is intended.
 - Hard-protected credential files (`secret-token.txt`, `admin-token.txt`, `admin-totp.txt`, `oauth_store.json`, `oauth-password.txt`) are strictly blocked in canonical path checks and additionally guarded by best-effort lexical inspection in `run_command` (which cannot stop obfuscated shell variable/eval tricks on its own — rely on OS user permissions and `run_command` policy for hard boundaries).
 - For untrusted workloads or strict tenant isolation, run the server inside a dedicated container or VM.

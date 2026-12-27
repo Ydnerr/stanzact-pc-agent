@@ -122,7 +122,7 @@ async def live_main(url: str) -> int:
                 ("take_screenshot", {}),
                 ("list_windows", {}),
                 ("clipboard", {"action": "get"}),
-                ("clipboard", {"action": "set", "text": "gemini-agent-test"}),
+                ("clipboard", {"action": "set", "text": "stanzact-agent-test"}),
                 ("mouse_move", {"x": 400, "y": 300}),
                 ("mouse_scroll", {"clicks": 1}),
                 ("press_key", {"key": "f5"}),

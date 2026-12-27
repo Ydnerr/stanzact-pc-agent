@@ -1,15 +1,15 @@
 @echo off
 REM ============================================================
-REM  Gemini PC Agent - Stop
+REM  Stanzact PC Agent - Stop
 REM  Stops the MCP server, the watchdog and the tunnel.
 REM ============================================================
 setlocal
 cd /d "%~dp0"
-title Gemini PC Agent - Stop
+title Stanzact PC Agent - Stop
 
 echo.
 echo  ==============================================
-echo   Gemini PC Agent  -  Stop
+echo   Stanzact PC Agent  -  Stop
 echo  ==============================================
 echo.
 

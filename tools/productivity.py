@@ -79,7 +79,7 @@ def send_windows_toast(title: str, message: str) -> tuple[bool, str]:
         f"$nodes.Item(0).AppendChild($t.CreateTextNode('{safe_title}')) > $null; "
         f"$nodes.Item(1).AppendChild($t.CreateTextNode('{safe_msg}')) > $null; "
         "$toast = [Windows.UI.Notifications.ToastNotification]::new($t); "
-        "$notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('Gemini PC Agent'); "
+        "$notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('Stanzact PC Agent'); "
         "$notifier.Show($toast)"
     )
     proc = subprocess.run(
@@ -165,7 +165,7 @@ def register(mcp) -> None:
 
     @mcp.tool(annotations=RW, structured_output=False)
     def memory_write(content: str, append: bool = True) -> str:
-        """Save or append persistent notes into `memory.md` so future Gemini sessions remember context."""
+        """Save or append persistent notes into `memory.md` so future Claude sessions remember context."""
         reason = security.detect_secret_reason(content)
         if reason:
             security.audit_log("memory_write_blocked", f"reason={reason}")

@@ -266,7 +266,7 @@ def build_teardown_cmds(
     https_port: int,
     target_port: int,
 ) -> list[list[str]]:
-    """Return off-commands ONLY when `https_port` is positively owned by Gemini PC Agent."""
+    """Return off-commands ONLY when `https_port` is positively owned by Stanzact PC Agent."""
     port = validate_https_port(https_port)
     target = int(target_port)
     mappings = parse_tailscale_serve_json(serve_json)
@@ -539,7 +539,7 @@ def safe_teardown_tunnel(
     target_port: int,
     runner: Callable[..., Any] | None = None,
 ) -> dict[str, Any]:
-    """Turn off Serve/Funnel ONLY on `https_port` and ONLY when owned by Gemini PC Agent."""
+    """Turn off Serve/Funnel ONLY on `https_port` and ONLY when owned by Stanzact PC Agent."""
     port = validate_https_port(https_port)
     target = int(target_port)
 

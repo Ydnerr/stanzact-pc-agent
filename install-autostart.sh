@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Gemini PC Agent - Non-Destructive Linux Autostart Installer (systemd / XDG)
+#  Stanzact PC Agent - Non-Destructive Linux Autostart Installer (systemd / XDG)
 # =============================================================================
 set -euo pipefail
 

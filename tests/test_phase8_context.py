@@ -1,4 +1,4 @@
-r"""Phase 8 verification suite — Gemini Web Context Integration & Memory Head+Tail Bootstrap:
+r"""Phase 8 verification suite — Claude Context Integration & Memory Head+Tail Bootstrap:
 - Default mode (100% isolated inside `tempfile.TemporaryDirectory()`, ZERO production runtime writes):
   1. Unit checks for `_summarize_memory()`, `_slice_head_clean()`, `_slice_tail_clean()`, and `agent_bootstrap()`:
      - Memory under budget, at exact budget, just over budget, and long head+tail (60% / 40%)
@@ -276,7 +276,7 @@ def _isolated_runtime_env(tdp: Path, *, fake_mcp_token: str = "test_mcp_tok_isol
         stack.enter_context(mock.patch.object(security, "_call_timestamps", deque()))
         stack.enter_context(mock.patch.object(mcp_server, "ACTION_LOG", action_log))
         stack.enter_context(mock.patch.object(mcp_server._mcp_bridge, "list_external_tools", side_effect=_no_external_tools))
-        stack.enter_context(mock.patch.dict(os.environ, {"GEMINI_AGENT_TOKEN": fake_mcp_token}))
+        stack.enter_context(mock.patch.dict(os.environ, {"STANZACT_AGENT_TOKEN": fake_mcp_token}))
         yield {
             "root": tdp,
             "config": cfg_f,

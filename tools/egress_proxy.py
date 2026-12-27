@@ -414,7 +414,7 @@ class _ProxyHandler(socketserver.BaseRequestHandler):
             self._reject(conn, 502, "upstream connect failed")
             return
         try:
-            conn.sendall(b"HTTP/1.1 200 Connection established\r\nProxy-Agent: gemini-pc-agent-egress\r\n\r\n")
+            conn.sendall(b"HTTP/1.1 200 Connection established\r\nProxy-Agent: stanzact-pc-agent-egress\r\n\r\n")
         except OSError:
             dest.close()
             return

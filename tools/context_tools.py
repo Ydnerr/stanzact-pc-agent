@@ -1,6 +1,6 @@
-"""Context & Prompt Library MCP tools for Gemini Web (agent_bootstrap, prompt_list, prompt_get).
+"""Context & Prompt Library MCP tools for Claude (agent_bootstrap, prompt_list, prompt_get).
 
-Provides Gemini Web with reliable, read-only access to the existing authoritative
+Provides Claude with reliable, read-only access to the existing authoritative
 sources (`AGENT_RULES.md`, `memory.md`, `prompts.json`, and live runtime OS/environment
 detection) through standard MCP tool responses rather than relying on MCP instructions,
 resources, or prompts.
@@ -337,7 +337,7 @@ def _collect_last_updated(
 
 
 def register(mcp) -> None:
-    """Register Gemini Web context bootstrap and Prompt Library read tools."""
+    """Register Claude context bootstrap and Prompt Library read tools."""
 
     @mcp.tool(annotations=RO, structured_output=False)
     def agent_bootstrap(include_full_memory: bool = False, max_prompts: int = 50) -> str:
@@ -407,7 +407,7 @@ def register(mcp) -> None:
 
         payload = {
             "project_identity": {
-                "name": "Gemini PC Agent",
+                "name": "Stanzact PC Agent",
                 "version": ver,
                 "delivery_mechanism": "mcp_tool_result",
                 "workspace_root": str(BASE_DIR),

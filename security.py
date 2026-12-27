@@ -1,5 +1,5 @@
 """
-Security & Control Engine for Gemini PC Agent (Fase 2: F-201 .. F-209).
+Security & Control Engine for Stanzact PC Agent (Fase 2: F-201 .. F-209).
 
 Provides:
   - F-201: Per-tool policy (`allow` / `ask` / `deny`) + tool catalog metadata
@@ -74,7 +74,7 @@ _CANONICAL_PROTECTED_RELATIVE = {
     "oauth_store.json",
     "oauth-password.txt",
     "AGENT_RULES.md",
-    "GEMINI.md",
+    "CLAUDE.md",
     "public-url.txt",
     "approvals/pending.json",
     "approvals/pending.json.tmp",
@@ -1248,9 +1248,9 @@ SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
 
 def _active_agent_secrets() -> list[tuple[str, str]]:
     secrets_list: list[tuple[str, str]] = []
-    env_tok = os.environ.get("GEMINI_AGENT_TOKEN", "").strip()
+    env_tok = os.environ.get("STANZACT_AGENT_TOKEN", "").strip()
     if env_tok:
-        secrets_list.append(("GEMINI_AGENT_TOKEN", env_tok))
+        secrets_list.append(("STANZACT_AGENT_TOKEN", env_tok))
     for fname in HARD_PROTECTED_FILENAMES:
         if fname.endswith(".json"):
             continue
@@ -1828,7 +1828,7 @@ def totp_verify(secret_b32: str, code: str, *, window: int = 1) -> bool:
     return False
 
 
-def totp_uri(secret_b32: str, account: str = "admin", issuer: str = "GeminiPCAgent") -> str:
+def totp_uri(secret_b32: str, account: str = "admin", issuer: str = "StanzactPCAgent") -> str:
     return f"otpauth://totp/{issuer}:{account}?secret={secret_b32}&issuer={issuer}&digits=6&period=30"
 
 

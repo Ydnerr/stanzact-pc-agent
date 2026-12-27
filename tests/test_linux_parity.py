@@ -478,7 +478,7 @@ async def run_m4_tests() -> int:
                 and "tmp.unlink(missing_ok=True)" in start_sh_text
                 and 'umask 077 && printf' in start_sh_text
                 and 'chmod 600 "$ROOT/public-url.txt"' in start_sh_text
-                and "token           = $env:GEMINI_AGENT_TOKEN" not in start_ps1_text,
+                and "token           = $env:STANZACT_AGENT_TOKEN" not in start_ps1_text,
             )
 
             # L4c: auth.token_file & admin.token_file containment (reject traversal, absolute paths, and external symlinks)
@@ -528,7 +528,7 @@ async def run_m4_tests() -> int:
             fake_home = tdp / "fake_home"
             fake_systemd_dir = fake_home / ".config" / "systemd" / "user"
             fake_systemd_dir.mkdir(parents=True, exist_ok=True)
-            unit_dest = fake_systemd_dir / "gemini-pc-agent.service"
+            unit_dest = fake_systemd_dir / "stanzact-pc-agent.service"
             unit_enabled_flag = {"enabled": False}
             recorded_cmds: list[list[str]] = []
 
@@ -598,7 +598,7 @@ async def run_m4_tests() -> int:
                 "--enable" in inst_text and "--disable" in inst_text and "--status" in inst_text and "--linger" in inst_text and "disable --now" not in inst_text,
             )
 
-            # L4b: Linux watchdog.spawn_server preserves GEMINI_AGENT_TOKEN while keeping other secrets stripped
+            # L4b: Linux watchdog.spawn_server preserves STANZACT_AGENT_TOKEN while keeping other secrets stripped
             captured_popen_envs: list[dict[str, Any]] = []
 
             def _fake_popen(*args, **kwargs):
@@ -618,27 +618,27 @@ async def run_m4_tests() -> int:
                 watchdog.spawn_server(8765, "gpa_linux_token_explicit_123")
                 explicit_env = captured_popen_envs[-1]
                 check(
-                    "L4: Linux spawn_server forwards explicit GEMINI_AGENT_TOKEN into sanitized gui_env",
-                    explicit_env.get("GEMINI_AGENT_TOKEN") == "gpa_linux_token_explicit_123"
+                    "L4: Linux spawn_server forwards explicit STANZACT_AGENT_TOKEN into sanitized gui_env",
+                    explicit_env.get("STANZACT_AGENT_TOKEN") == "gpa_linux_token_explicit_123"
                     and explicit_env.get("DISPLAY") == ":0",
                     str(explicit_env),
                 )
 
-                with mock.patch.dict(os.environ, {"GEMINI_AGENT_TOKEN": "gpa_linux_token_env_456"}, clear=False):
+                with mock.patch.dict(os.environ, {"STANZACT_AGENT_TOKEN": "gpa_linux_token_env_456"}, clear=False):
                     watchdog.spawn_server(8765)
                     fallback_env = captured_popen_envs[-1]
                     check(
-                        "L4: Linux spawn_server falls back to os.environ GEMINI_AGENT_TOKEN when token arg omitted",
-                        fallback_env.get("GEMINI_AGENT_TOKEN") == "gpa_linux_token_env_456",
+                        "L4: Linux spawn_server falls back to os.environ STANZACT_AGENT_TOKEN when token arg omitted",
+                        fallback_env.get("STANZACT_AGENT_TOKEN") == "gpa_linux_token_env_456",
                         str(fallback_env),
                     )
 
-                with mock.patch.dict(os.environ, {"GEMINI_AGENT_TOKEN": "gpa_linux_token_env_456"}, clear=False):
+                with mock.patch.dict(os.environ, {"STANZACT_AGENT_TOKEN": "gpa_linux_token_env_456"}, clear=False):
                     watchdog.spawn_admin(8768)
                     admin_env = captured_popen_envs[-1]
                     check(
-                        "L4: Linux spawn_admin keeps GEMINI_AGENT_TOKEN stripped from gui_env",
-                        "GEMINI_AGENT_TOKEN" not in admin_env,
+                        "L4: Linux spawn_admin keeps STANZACT_AGENT_TOKEN stripped from gui_env",
+                        "STANZACT_AGENT_TOKEN" not in admin_env,
                         str(admin_env),
                     )
 
@@ -652,7 +652,7 @@ async def run_m4_tests() -> int:
                         "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/1000/bus",
                         "XDG_SESSION_TYPE": "wayland",
                         "XDG_CURRENT_DESKTOP": "ubuntu:GNOME",
-                        "GEMINI_AGENT_TOKEN": "gpa_secret_should_strip",
+                        "STANZACT_AGENT_TOKEN": "gpa_secret_should_strip",
                     },
                     clear=False,
                 ),
@@ -664,7 +664,7 @@ async def run_m4_tests() -> int:
                     and lin_gui.get("DBUS_SESSION_BUS_ADDRESS") == "unix:path=/run/user/1000/bus"
                     and lin_gui.get("XDG_SESSION_TYPE") == "wayland"
                     and lin_gui.get("XDG_CURRENT_DESKTOP") == "ubuntu:GNOME"
-                    and "GEMINI_AGENT_TOKEN" not in lin_gui,
+                    and "STANZACT_AGENT_TOKEN" not in lin_gui,
                     str(lin_gui),
                 )
 

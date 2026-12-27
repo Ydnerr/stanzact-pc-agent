@@ -1,13 +1,9 @@
-<p align="center">
-  <img src="assets/banner.jpg" alt="Gemini PC Agent Banner" width="100%" />
-</p>
+# Claude → PC Agent (Windows & Linux)
 
-# Gemini Web → PC Agent (Windows & Linux)
-
-An **MCP (Model Context Protocol) server + offline-first Local Admin Dashboard** that lets **Gemini Web** (`gemini.google.com`) safely control your Windows PC or Linux machine: run shell commands, edit files, inspect UI, automate browsers, manage Git repositories, and bridge external MCP servers — all protected by granular security guardrails.
+An **MCP (Model Context Protocol) server + offline-first Local Admin Dashboard** that lets **Claude** (`claude.ai`) safely control your Windows PC or Linux machine: run shell commands, edit files, inspect UI, automate browsers, manage Git repositories, and bridge external MCP servers — all protected by granular security guardrails.
 
 ```
-Gemini Web (gemini.google.com)                 Your Browser (localhost ONLY)
+Claude (claude.ai)                 Your Browser (localhost ONLY)
         │  HTTPS + OAuth 2.1 (or Legacy Token)         │  http://127.0.0.1:8768
         ▼                                              ▼
 Tailscale Funnel / Serve (or Cloudflare)       Local Admin Dashboard (admin.py)
@@ -35,24 +31,16 @@ Windows 10/11 or Linux Desktop/Headless + External MCP Hub (mcp_servers.json)
   - **Productivity**: `notify_user` (Windows Toast / Linux notify-send / ntfy), `memory_read`, `memory_write`
   - **MCP Resources**: `pc://system/summary`, `pc://memory`, `pc://logs/recent`, `pc://agent/rules`
   - **MCP Prompts**: `daily_health_check`, `safe_workspace_cleanup`, `agent_bootstrap`
-- **Agentic Brain (`AGENT_RULES.md`)**: Choose from 4 persona presets (`coding`, `assistant`, `obsidian`, `custom`) or write custom instructions editable in the Dashboard, delivered to Gemini Web on `agent_bootstrap` calls (and exposed via `pc://agent/rules` & MCP instructions for clients that support them).
-- **Multi-App External MCP Hub**: Connect other MCP servers (`stdio`, `http`, or `sse` — e.g., Obsidian, Notion, Blender, SQLite) from the Dashboard and expose them through the same Gemini endpoint (`<server_id>__<tool>`).
+- **Agentic Brain (`AGENT_RULES.md`)**: Choose from 4 persona presets (`coding`, `assistant`, `obsidian`, `custom`) or write custom instructions editable in the Dashboard, delivered to Claude on `agent_bootstrap` calls (and exposed via `pc://agent/rules` & MCP instructions for clients that support them).
+- **Multi-App External MCP Hub**: Connect other MCP servers (`stdio`, `http`, or `sse` — e.g., Obsidian, Notion, Blender, SQLite) from the Dashboard and expose them through the same Claude endpoint (`<server_id>__<tool>`).
 - **Granular Security & Control**:
   - **Multi-Profile Security Presets**: 1-click switch between `safe_coding`, `read_only`, and `full_control` or create custom profiles (`profiles.json`).
   - **Access Scope Modes**: `Full Access`, `Project Folders Only`, `Apps Only`, or `Project + Apps` (hot-reload).
   - **Per-Tool Policies**: `allow` / `ask` / `deny` (denied tools are dynamically hidden from `list_tools`).
   - **Live Approval Queue**: Tools set to `ask` pause and show an impact card in the Dashboard for 1-click Approve/Deny.
   - **Undo Stack + Diff Viewer**: Automatic snapshots before `write_file`/`edit_file`/`delete_path`/`move_path` with 1-click restore.
-  - **Hardening**: Default **OAuth 2.1 + PKCE S256** authentication (`auth.mode = "oauth"`) with RFC 9728/8414/7591/7009/9207/8707 support, dedicated PBKDF2 login password or `admin-token.txt` + optional TOTP 2FA consent page, strict Gemini redirect allowlist, and rotating refresh tokens with a configurable concurrent-refresh grace window (`auth.oauth_refresh_grace_seconds`, default `60s`) plus post-grace replay revocation; secondary legacy static-token fallback (`auth.mode = "token"`); separate MCP & Admin tokens, constant-time verification, CSRF protection, sliding-window rate limiter, command regex denylist, shared secret & API-key pattern redaction/write-blocking across `memory_*`, `agent_bootstrap`, `prompt_*`, and shell stdout, plus **Emergency Kill**.
+  - **Hardening**: Default **OAuth 2.1 + PKCE S256** authentication (`auth.mode = "oauth"`) with RFC 9728/8414/7591/7009/9207/8707 support, dedicated PBKDF2 login password or `admin-token.txt` + optional TOTP 2FA consent page, strict Claude redirect allowlist, and rotating refresh tokens with a configurable concurrent-refresh grace window (`auth.oauth_refresh_grace_seconds`, default `60s`) plus post-grace replay revocation; secondary legacy static-token fallback (`auth.mode = "token"`); separate MCP & Admin tokens, constant-time verification, CSRF protection, sliding-window rate limiter, command regex denylist, shared secret & API-key pattern redaction/write-blocking across `memory_*`, `agent_bootstrap`, `prompt_*`, and shell stdout, plus **Emergency Kill**.
 - **Offline-First Local Admin Dashboard (`http://127.0.0.1:8768`)**: Zero npm/CDN dependencies, **Update Notification Banner** (`GET /api/update/check`), **Dark & Light theme toggle**, **5-language switcher** (`English`, `Bahasa Indonesia`, `中文`, `日本語`, `Español`), configurable persistent login duration (`2h`–`30d`), SSE live status & audit log stream, CPU/RAM/Disk sparklines, Windows Autostart ON/OFF toggle, screenshot gallery, prompt library, persistent `memory.md` & `AGENT_RULES.md` editors, and local scheduled tasks.
-
----
-
-## Dashboard Preview
-
-<p align="center">
-  <img src="docs/gemini-pc-agent-dashboard-light.jpg" alt="Gemini PC Agent Local Admin Dashboard (Light Mode)" width="100%" />
-</p>
 
 ---
 
@@ -122,8 +110,8 @@ Install or upgrade from a **tagged stable release** with **SHA-256 verification 
 
 ```powershell
 # 1. Resolve latest stable tag (or pin an explicit tag like $tag = "v1.5.2")
-$tag = (Invoke-RestMethod "https://api.github.com/repos/AmajinXLab/gemini-pc-agent/releases" | Where-Object { -not $_.draft -and -not $_.prerelease } | Select-Object -First 1).tag_name
-$base = "https://github.com/AmajinXLab/gemini-pc-agent/releases/download/$tag"
+$tag = (Invoke-RestMethod "https://api.github.com/repos/Ydnerr/stanzact-pc-agent/releases" | Where-Object { -not $_.draft -and -not $_.prerelease } | Select-Object -First 1).tag_name
+$base = "https://github.com/Ydnerr/stanzact-pc-agent/releases/download/$tag"
 $tmp = New-Item -ItemType Directory -Force (Join-Path $env:TEMP ("gpa_" + [Guid]::NewGuid().ToString("N")))
 Invoke-WebRequest "$base/SHA256SUMS.txt" -OutFile "$tmp\SHA256SUMS.txt" -UseBasicParsing
 Invoke-WebRequest "$base/install-windows.ps1" -OutFile "$tmp\install-windows.ps1" -UseBasicParsing
@@ -133,14 +121,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$tmp\install-windows.ps1" -
 ```
 
 - **Explicit version**: Pass `-Tag v1.5.2` (or set `$env:GPA_TAG = "v1.5.2"`).
-- **Windows Batch Wrapper**: Download `install-windows.bat` from the desired [GitHub Release](https://github.com/AmajinXLab/gemini-pc-agent/releases) — it downloads and verifies `install-windows.ps1` against `SHA256SUMS.txt` from that same release tag before running.
+- **Windows Batch Wrapper**: Download `install-windows.bat` from the desired [GitHub Release](https://github.com/Ydnerr/stanzact-pc-agent/releases) — it downloads and verifies `install-windows.ps1` against `SHA256SUMS.txt` from that same release tag before running.
 - **Upgrade safety**: Existing `config.json`, `secret-token.txt`, `admin-token.txt`, `memory.md`, and user data are backed up to `.upgrade_backup_<timestamp>` and never overwritten. Any checksum mismatch or missing entry aborts immediately.
 - **Integrity scope**: `SHA256SUMS.txt` verifies asset integrity within a tagged GitHub Release; independent cryptographic publisher signing (Sigstore/GPG) is deferred.
 
 Or clone and run manually:
 ```powershell
-git clone https://github.com/AmajinXLab/gemini-pc-agent.git
-cd gemini-pc-agent
+git clone https://github.com/Ydnerr/stanzact-pc-agent.git
+cd stanzact-pc-agent
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 `setup.ps1` automatically creates an isolated `.venv` (pinning `mcp==1.30.0`), installs all dependencies, copies `config.example.json` → `config.json`, and generates `secret-token.txt` & `admin-token.txt` with user-only ACLs.
@@ -160,12 +148,12 @@ Your canonical MCP URL (`https://<your-host>.ts.net/mcp` in default OAuth 2.1 mo
 Open **`http://127.0.0.1:8768`** in your browser and log in with the token in `admin-token.txt`.
 From here you can toggle **Windows Autostart (ON/OFF)**, set **Access Scope** (`Full` / `Project Folders` / `Apps Only` / `Project + Apps`), configure tool policies, approve `ask` requests, connect external MCP apps, and monitor live logs.
 
-### 5. Connect to Gemini Web
-1. Open `gemini.google.com` → **Settings** → **Connected Apps** → **Custom apps** → **Add a custom app**.
-2. **Default (OAuth 2.1 + PKCE `S256`)**: Paste your clean MCP URL: `https://<your-host>.ts.net/mcp` (no secret in the URL). Gemini discovers `/.well-known/oauth-protected-resource/mcp`, registers via `/oauth/register`, and opens your local PC Agent consent screen — sign in with your OAuth password (or `admin-token.txt` if no custom password is set via `POST /api/oauth/password`, plus TOTP 2FA if enabled) and click **Approve**.
+### 5. Connect to Claude
+1. Open `claude.ai` → **Settings** → **Connected Apps** → **Custom apps** → **Add a custom app**.
+2. **Default (OAuth 2.1 + PKCE `S256`)**: Paste your clean MCP URL: `https://<your-host>.ts.net/mcp` (no secret in the URL). Claude discovers `/.well-known/oauth-protected-resource/mcp`, registers via `/oauth/register`, and opens your local PC Agent consent screen — sign in with your OAuth password (or `admin-token.txt` if no custom password is set via `POST /api/oauth/password`, plus TOTP 2FA if enabled) and click **Approve**.
    - *Secondary fallback (Legacy Static Token)*: For MCP clients that do not support OAuth 2.1, set `"auth": { "mode": "token" }` in `config.json`, restart the agent, and use `https://<your-host>.ts.net/<TOKEN>/mcp`.
-3. Approve the connection — Gemini can now see and invoke your enabled PC tools.
-4. *(Recommended)* Import [gemini-web-skill/SKILL.md](gemini-web-skill/SKILL.md) into your Gemini Web Skill / Gem instructions so Gemini calls `agent_bootstrap` at session startup and uses `prompt_list` / `prompt_get` / `memory_*` reliably (see [gemini-web-verification.md](gemini-web-skill/references/gemini-web-verification.md)).
+3. Approve the connection — Claude can now see and invoke your enabled PC tools.
+4. *(Recommended)* Add [agent-skill/SKILL.md](agent-skill/SKILL.md) as a skill so the assistant calls `agent_bootstrap` at session start.
 
 ---
 
@@ -177,8 +165,8 @@ Works on **Linux Desktop (X11 & Wayland)** and **Headless / VPS servers** using 
 Install or upgrade from a **tagged stable release** after verifying `SHA256SUMS.txt` (never executes unverified `main` branch scripts):
 
 ```bash
-TAG="$(python3 -c 'import json,urllib.request; rels=json.loads(urllib.request.urlopen("https://api.github.com/repos/AmajinXLab/gemini-pc-agent/releases").read()); print(next(r["tag_name"] for r in rels if not r.get("draft") and not r.get("prerelease")))')"
-BASE="https://github.com/AmajinXLab/gemini-pc-agent/releases/download/${TAG}"
+TAG="$(python3 -c 'import json,urllib.request; rels=json.loads(urllib.request.urlopen("https://api.github.com/repos/Ydnerr/stanzact-pc-agent/releases").read()); print(next(r["tag_name"] for r in rels if not r.get("draft") and not r.get("prerelease")))')"
+BASE="https://github.com/Ydnerr/stanzact-pc-agent/releases/download/${TAG}"
 TMP="$(mktemp -d)" && curl -fsSL "$BASE/SHA256SUMS.txt" -o "$TMP/SHA256SUMS.txt" && curl -fsSL "$BASE/install-linux.sh" -o "$TMP/install-linux.sh"
 (cd "$TMP" && grep ' install-linux\.sh$' SHA256SUMS.txt | sha256sum -c -) && bash "$TMP/install-linux.sh" --tag "$TAG"
 rm -rf "$TMP"
@@ -188,8 +176,8 @@ Pass `--tag v1.5.2` (or `GPA_TAG=v1.5.2`) to pin a specific version. Existing `c
 
 Or clone and run manually:
 ```bash
-git clone https://github.com/AmajinXLab/gemini-pc-agent.git
-cd gemini-pc-agent
+git clone https://github.com/Ydnerr/stanzact-pc-agent.git
+cd stanzact-pc-agent
 chmod +x setup.sh start.sh new-token.sh
 ./setup.sh
 ```
@@ -261,11 +249,11 @@ All CI and release builds share the same reusable quality gate ([`.github/workfl
 
 ## Troubleshooting: Frequent Disconnects
 
-If Gemini Web occasionally drops the MCP connection even in Tailscale mode:
-1. **Use `stateless_http: true` & `keep_alive_timeout: 120` (default since `v1.2.1+`)**: Avoids server-side session-expiry `404` errors (`mcp-session-id` mismatch) and helps survive brief Tailscale DERP network blips. **Note on restarts (`INC-008`):** restarting the agent during an active Gemini Web session can still trigger temporary upstream connector backoff (~20s timeouts or hidden tools until Gemini Web re-polls); avoid full restarts mid-session, or use the Dashboard MCP-only graceful restart (`POST /api/control/restart_mcp`) instead of full teardown/re-apply cycles.
+If Claude occasionally drops the MCP connection even in Tailscale mode:
+1. **Use `stateless_http: true` & `keep_alive_timeout: 120` (default since `v1.2.1+`)**: Avoids server-side session-expiry `404` errors (`mcp-session-id` mismatch) and helps survive brief Tailscale DERP network blips. **Note on restarts (`INC-008`):** restarting the agent during an active Claude session can still trigger temporary upstream connector backoff (~20s timeouts or hidden tools until Claude re-polls); avoid full restarts mid-session, or use the Dashboard MCP-only graceful restart (`POST /api/control/restart_mcp`) instead of full teardown/re-apply cycles.
 2. **Prevent PC Sleep / Wi-Fi Power Saving**: On laptops, disable automatic Sleep while plugged in and disable Wi-Fi adapter power-saving mode (or invoke `prevent_sleep(enabled=True)` during long tasks).
 3. **Check Conflicting VPNs**: Other active VPN clients (e.g., Cloudflare WARP, corporate VPNs) can interrupt Tailscale routing; pause them when using Tailscale Funnel.
-4. **Firefox OAuth Linking Blocks**: Firefox Enhanced Tracking Protection can block the cross-origin OAuth redirect chain (`gemini.google.com` → `*.ts.net/oauth/authorize` → `googleusercontent.com`). Complete the initial Gemini OAuth linking in a Chromium-based browser (Chrome/Edge) or temporarily allow the site's redirect exception during linking (without disabling global browser protection); once linked, it continues working in Firefox.
+4. **Firefox OAuth Linking Blocks**: Firefox Enhanced Tracking Protection can block the cross-origin OAuth redirect chain (`claude.ai` → `*.ts.net/oauth/authorize` → `googleusercontent.com`). Complete the initial Claude OAuth linking in a Chromium-based browser (Chrome/Edge) or temporarily allow the site's redirect exception during linking (without disabling global browser protection); once linked, it continues working in Firefox.
 
 ## Security Notice
 

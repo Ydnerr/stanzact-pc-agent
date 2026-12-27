@@ -145,7 +145,7 @@ def _isolated_runtime_env(tdp: Path, *, fake_mcp_token: str = "test_mcp_tok_phas
         stack.enter_context(mock.patch.object(watchdog, "STATE", tdp / "logs" / "watchdog-state.json"))
         stack.enter_context(mock.patch.object(watchdog, "RUNTIME", tdp / "logs" / "runtime.json"))
         stack.enter_context(mock.patch.object(watchdog, "_TASK_HMAC_KEY_FILE", tdp / "logs" / "task-integrity.key"))
-        stack.enter_context(mock.patch.dict(os.environ, {"GEMINI_AGENT_TOKEN": "test_mcp_tok_phase0_1234567890"}))
+        stack.enter_context(mock.patch.dict(os.environ, {"STANZACT_AGENT_TOKEN": "test_mcp_tok_phase0_1234567890"}))
         yield {
             "root": tdp,
             "config": tdp / "config.json",
@@ -340,21 +340,21 @@ async def run_phase0_checks() -> int:
 
             # === CRITERION 7: Subprocess Env Isolation ===
             print("\n=== Criterion 7: Subprocess Env Isolation ===")
-            # Test that filter_subprocess_env removes GEMINI_AGENT_TOKEN
-            os.environ["GEMINI_AGENT_TOKEN"] = "test_token_12345"
+            # Test that filter_subprocess_env removes STANZACT_AGENT_TOKEN
+            os.environ["STANZACT_AGENT_TOKEN"] = "test_token_12345"
             os.environ["TEST_CUSTOM_VAR"] = "custom_value"
             try:
                 from platform_os import filter_subprocess_env
                 filtered = filter_subprocess_env({"TEST_CUSTOM_VAR": "custom_value"})
-                check("AC7: GEMINI_AGENT_TOKEN not in filtered env", "GEMINI_AGENT_TOKEN" not in filtered)
+                check("AC7: STANZACT_AGENT_TOKEN not in filtered env", "STANZACT_AGENT_TOKEN" not in filtered)
                 check("AC7: Safe vars preserved (PATH)", "PATH" in filtered)
                 check("AC7: Custom explicit env preserved", filtered.get("TEST_CUSTOM_VAR") == "custom_value")
                 # Test gui_env on Linux (if applicable)
                 from platform_os import gui_env
                 gui_env_filtered = gui_env()
-                check("AC7: gui_env also filters GEMINI_AGENT_TOKEN", "GEMINI_AGENT_TOKEN" not in gui_env_filtered)
+                check("AC7: gui_env also filters STANZACT_AGENT_TOKEN", "STANZACT_AGENT_TOKEN" not in gui_env_filtered)
             finally:
-                os.environ.pop("GEMINI_AGENT_TOKEN", None)
+                os.environ.pop("STANZACT_AGENT_TOKEN", None)
                 os.environ.pop("TEST_CUSTOM_VAR", None)
 
             # === CRITERION 8: Non-blocking Two-Phase Approval ===
@@ -611,9 +611,9 @@ async def run_phase0_checks() -> int:
             check("AC13: Secret redacted in output", secret not in redacted and "[REDACTED]" in redacted)
 
             # Test active agent secrets redacted
-            os.environ["GEMINI_AGENT_TOKEN"] = "test_agent_token_12345"
+            os.environ["STANZACT_AGENT_TOKEN"] = "test_agent_token_12345"
             redacted = security.sanitize_output("Output with test_agent_token_12345 inside")
-            check("AC13: GEMINI_AGENT_TOKEN redacted", "test_agent_token_12345" not in redacted)
+            check("AC13: STANZACT_AGENT_TOKEN redacted", "test_agent_token_12345" not in redacted)
 
             # B-005a checks: log newline escaping + redaction, fail-closed tunnel.expose, browser service_workers, run_command tier, read_file clipping
             log_line = security.sanitize_log_detail("cmd=echo test_agent_token_12345\n[FAKE] injected")
@@ -654,7 +654,7 @@ async def run_phase0_checks() -> int:
                     len(raw_read) < 55_000 and "truncated" in raw_read,
                     f"len={len(raw_read)}",
                 )
-            del os.environ["GEMINI_AGENT_TOKEN"]
+            del os.environ["STANZACT_AGENT_TOKEN"]
 
             # B-005b checks: H1 shell scope bypass hardening, H2 protected credential file block,
             # M7 cross-process approvals lock, M1 approval truncation banner & 8000-char args

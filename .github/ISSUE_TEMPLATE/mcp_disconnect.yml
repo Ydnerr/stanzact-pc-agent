@@ -55,7 +55,7 @@ body:
     id: client
     attributes:
       label: MCP Client / Host
-      placeholder: "e.g., Gemini Web, Claude Desktop, Antigravity, Cursor"
+      placeholder: "e.g., Claude, Claude Desktop, Antigravity, Cursor"
     validations:
       required: true
 

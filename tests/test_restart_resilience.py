@@ -310,8 +310,8 @@ def test_r5_watchdog_health() -> None:
 def test_r6_admin_and_readme(env: dict) -> None:
     readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
     check(
-        "R6: README avoids overclaiming automatic Gemini session survival across restarts and documents restart_mcp",
-        "without dropping your Gemini session" not in readme_text and "INC-008" in readme_text and "restart_mcp" in readme_text,
+        "R6: README avoids overclaiming automatic Claude session survival across restarts and documents restart_mcp",
+        "without dropping your Claude session" not in readme_text and "INC-008" in readme_text and "restart_mcp" in readme_text,
     )
 
     adm_tok = env["fake_admin_token"]

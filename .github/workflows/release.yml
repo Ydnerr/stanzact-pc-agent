@@ -103,7 +103,7 @@ jobs:
         shell: bash
         run: |
           TAG="${{ needs.resolve.outputs.tag }}"
-          PREFIX="gemini-pc-agent-${TAG}"
+          PREFIX="stanzact-pc-agent-${TAG}"
           mkdir -p dist
 
           git archive --format=tar.gz --prefix="${PREFIX}/" -o "dist/${PREFIX}.tar.gz" HEAD
@@ -119,7 +119,7 @@ jobs:
           set "REL_TAG=__TAG__"
           if not "%~1"=="" set "REL_TAG=%~1"
           set "BASE_URL=https://github.com/__GITHUB_REPO__/releases/download/%REL_TAG%"
-          echo === Gemini PC Agent - Verified Windows Installer (%REL_TAG%) ===
+          echo === Stanzact PC Agent - Verified Windows Installer (%REL_TAG%) ===
           powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $tag=$env:REL_TAG; if(-not ($tag -match '^v\d+\.\d+\.\d+(?:-(?:rc|alpha|beta)\.\d+)?$')){throw 'Invalid tag'}; $tmp=Join-Path ([IO.Path]::GetTempPath()) ('gpa_boot_'+[Guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Force -Path $tmp | Out-Null; try { $sums=Join-Path $tmp 'SHA256SUMS.txt'; $inst=Join-Path $tmp 'install-windows.ps1'; Invoke-WebRequest -Uri ($env:BASE_URL+'/SHA256SUMS.txt') -OutFile $sums -UseBasicParsing; Invoke-WebRequest -Uri ($env:BASE_URL+'/install-windows.ps1') -OutFile $inst -UseBasicParsing; $lines=Get-Content $sums | Where-Object { $_ -match '^[0-9a-f]{64}\s+\*?install-windows\.ps1$' }; if($lines.Count -ne 1){throw 'Manifest entry missing or duplicated'}; $exp=$lines[0].Split(' ',[StringSplitOptions]::RemoveEmptyEntries)[0].ToLowerInvariant(); $act=(Get-FileHash $inst -Algorithm SHA256).Hash.ToLowerInvariant(); if($act -ne $exp){throw ('Checksum mismatch for install-windows.ps1: '+$act+' != '+$exp)}; & $inst -Tag $tag } finally { Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $tmp }"
           set "RC=%ERRORLEVEL%"
           echo.
@@ -176,7 +176,7 @@ jobs:
         shell: bash
         run: |
           TAG="${{ needs.resolve.outputs.tag }}"
-          PREFIX="gemini-pc-agent-${TAG}"
+          PREFIX="stanzact-pc-agent-${TAG}"
           PRE_FLAG=""
           if [[ "${{ needs.resolve.outputs.prerelease }}" == "true" ]]; then
             PRE_FLAG="--prerelease"
@@ -193,7 +193,7 @@ jobs:
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
             gh release create "$TAG" "${ASSETS[@]}" \
-              --title "$TAG - Gemini Agent" \
+              --title "$TAG - Stanzact Agent" \
               --generate-notes \
               --notes-file dist/release-header.md \
               $PRE_FLAG

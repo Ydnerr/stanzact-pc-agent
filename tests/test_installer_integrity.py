@@ -42,7 +42,7 @@ def _sha256_bytes(data: bytes) -> str:
 
 
 def _build_archives(tag: str) -> tuple[bytes, bytes]:
-    prefix = f"gemini-pc-agent-{tag}"
+    prefix = f"stanzact-pc-agent-{tag}"
     sample_files = {
         "VERSION": (tag.lstrip("v") + "\n").encode("utf-8"),
         "setup.ps1": b"Write-Output 'FAKE_SETUP_PS1'\n",
@@ -192,22 +192,22 @@ def main() -> int:
         ]
 
         valid_sums_152 = (
-            f"{_sha256_bytes(t_152)}  gemini-pc-agent-v1.5.2.tar.gz\n"
-            f"{_sha256_bytes(z_152)}  gemini-pc-agent-v1.5.2.zip\n"
+            f"{_sha256_bytes(t_152)}  stanzact-pc-agent-v1.5.2.tar.gz\n"
+            f"{_sha256_bytes(z_152)}  stanzact-pc-agent-v1.5.2.zip\n"
         ).encode("utf-8")
         valid_sums_151 = (
-            f"{_sha256_bytes(t_151)}  gemini-pc-agent-v1.5.1.tar.gz\n"
-            f"{_sha256_bytes(z_151)}  gemini-pc-agent-v1.5.1.zip\n"
+            f"{_sha256_bytes(t_151)}  stanzact-pc-agent-v1.5.1.tar.gz\n"
+            f"{_sha256_bytes(z_151)}  stanzact-pc-agent-v1.5.1.zip\n"
         ).encode("utf-8")
 
         def _reset_valid_files():
             srv.files = {
                 "/dl/v1.5.2/SHA256SUMS.txt": valid_sums_152,
-                "/dl/v1.5.2/gemini-pc-agent-v1.5.2.zip": z_152,
-                "/dl/v1.5.2/gemini-pc-agent-v1.5.2.tar.gz": t_152,
+                "/dl/v1.5.2/stanzact-pc-agent-v1.5.2.zip": z_152,
+                "/dl/v1.5.2/stanzact-pc-agent-v1.5.2.tar.gz": t_152,
                 "/dl/v1.5.1/SHA256SUMS.txt": valid_sums_151,
-                "/dl/v1.5.1/gemini-pc-agent-v1.5.1.zip": z_151,
-                "/dl/v1.5.1/gemini-pc-agent-v1.5.1.tar.gz": t_151,
+                "/dl/v1.5.1/stanzact-pc-agent-v1.5.1.zip": z_151,
+                "/dl/v1.5.1/stanzact-pc-agent-v1.5.1.tar.gz": t_151,
             }
 
         runner = _run_ps_installer if sys.platform == "win32" else _run_sh_installer
@@ -265,8 +265,8 @@ def main() -> int:
 
             # 4. Checksum failures (tampered archive, missing manifest, duplicate entry, malformed digest)
             _reset_valid_files()
-            srv.files["/dl/v1.5.2/gemini-pc-agent-v1.5.2.zip"] = z_152 + b"TAMPER"
-            srv.files["/dl/v1.5.2/gemini-pc-agent-v1.5.2.tar.gz"] = t_152 + b"TAMPER"
+            srv.files["/dl/v1.5.2/stanzact-pc-agent-v1.5.2.zip"] = z_152 + b"TAMPER"
+            srv.files["/dl/v1.5.2/stanzact-pc-agent-v1.5.2.tar.gz"] = t_152 + b"TAMPER"
             d_bad = tmp / "tampered"
             r_tamper = runner(srv, d_bad, tag="v1.5.2")
             _check(f"I6 ({platform_label}): tampered archive aborts and never extracts", r_tamper.returncode != 0 and not d_bad.exists())
@@ -282,7 +282,7 @@ def main() -> int:
             _check(f"I8 ({platform_label}): duplicate manifest entry aborts", r_dup.returncode != 0)
 
             _reset_valid_files()
-            srv.files["/dl/v1.5.2/SHA256SUMS.txt"] = b"not_a_sha256  gemini-pc-agent-v1.5.2.zip\n"
+            srv.files["/dl/v1.5.2/SHA256SUMS.txt"] = b"not_a_sha256  stanzact-pc-agent-v1.5.2.zip\n"
             r_malf = runner(srv, tmp / "malf", tag="v1.5.2")
             _check(f"I9 ({platform_label}): malformed digest aborts", r_malf.returncode != 0)
 

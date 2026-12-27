@@ -1,5 +1,5 @@
 ﻿# =============================================================================
-#  Gemini PC Agent - Verified Windows Installer / Updater (T-028)
+#  Stanzact PC Agent - Verified Windows Installer / Updater (T-028)
 #
 #  Pins installation to a stable GitHub Release tag (or explicit -Tag),
 #  verifies SHA256SUMS.txt before extracting, preserves existing config/tokens,
@@ -7,15 +7,15 @@
 #
 #  Optional parameters / env vars:
 #      -Tag <vX.Y.Z>        (or $env:GPA_TAG; default: latest stable release)
-#      -TargetDir <path>    (or $env:GPA_DIR; default: $HOME\Gemini-PC-Agent)
+#      -TargetDir <path>    (or $env:GPA_DIR; default: $HOME\Stanzact-PC-Agent)
 #      -SkipSetup           (skip running setup.ps1 after install/upgrade)
 # =============================================================================
 
 param(
     [string]$Tag = $(if ($env:GPA_TAG) { $env:GPA_TAG } else { "" }),
-    [string]$TargetDir = $(if ($env:GPA_DIR) { $env:GPA_DIR } else { Join-Path $HOME "Gemini-PC-Agent" }),
-    [string]$ApiBase = $(if ($env:GPA_API_BASE) { $env:GPA_API_BASE } else { "https://api.github.com/repos/AmajinXLab/gemini-pc-agent" }),
-    [string]$DownloadBase = $(if ($env:GPA_DOWNLOAD_BASE) { $env:GPA_DOWNLOAD_BASE } else { "https://github.com/AmajinXLab/gemini-pc-agent/releases/download" }),
+    [string]$TargetDir = $(if ($env:GPA_DIR) { $env:GPA_DIR } else { Join-Path $HOME "Stanzact-PC-Agent" }),
+    [string]$ApiBase = $(if ($env:GPA_API_BASE) { $env:GPA_API_BASE } else { "https://api.github.com/repos/Ydnerr/stanzact-pc-agent" }),
+    [string]$DownloadBase = $(if ($env:GPA_DOWNLOAD_BASE) { $env:GPA_DOWNLOAD_BASE } else { "https://github.com/Ydnerr/stanzact-pc-agent/releases/download" }),
     [switch]$SkipSetup
 )
 
@@ -38,7 +38,7 @@ function Resolve-StableReleaseTag {
     param([string]$ApiUrl)
     $releasesUrl = $ApiUrl.TrimEnd("/") + "/releases"
     Assert-SafeHttpUrl -Url $releasesUrl -AllowedBase $ApiUrl
-    $headers = @{ "Accept" = "application/vnd.github+json"; "User-Agent" = "gemini-pc-agent-installer" }
+    $headers = @{ "Accept" = "application/vnd.github+json"; "User-Agent" = "stanzact-pc-agent-installer" }
     $resp = Invoke-RestMethod -Uri $releasesUrl -Headers $headers -UseBasicParsing
     if ($resp -isnot [System.Array]) { $resp = @($resp) }
     foreach ($rel in $resp) {
@@ -58,7 +58,7 @@ function Verify-ExplicitReleaseTag {
     }
     $tagUrl = $ApiUrl.TrimEnd("/") + "/releases/tags/" + $RequestedTag
     Assert-SafeHttpUrl -Url $tagUrl -AllowedBase $ApiUrl
-    $headers = @{ "Accept" = "application/vnd.github+json"; "User-Agent" = "gemini-pc-agent-installer" }
+    $headers = @{ "Accept" = "application/vnd.github+json"; "User-Agent" = "stanzact-pc-agent-installer" }
     $rel = Invoke-RestMethod -Uri $tagUrl -Headers $headers -UseBasicParsing
     if ($rel.draft -eq $true) { throw "Release '$RequestedTag' is a draft and cannot be installed." }
     if ([string]$rel.tag_name -ne $RequestedTag) {
@@ -112,7 +112,7 @@ function Parse-AndVerifySha256 {
     return $actualHash
 }
 
-Write-Output "=== Gemini PC Agent Verified Installer (Windows) ==="
+Write-Output "=== Stanzact PC Agent Verified Installer (Windows) ==="
 
 if ([string]::IsNullOrWhiteSpace($Tag)) {
     $Tag = Resolve-StableReleaseTag -ApiUrl $ApiBase
@@ -120,7 +120,7 @@ if ([string]::IsNullOrWhiteSpace($Tag)) {
     $Tag = Verify-ExplicitReleaseTag -ApiUrl $ApiBase -RequestedTag $Tag
 }
 
-$ArchiveName = "gemini-pc-agent-$Tag.zip"
+$ArchiveName = "stanzact-pc-agent-$Tag.zip"
 $ReleaseUrlBase = $DownloadBase.TrimEnd("/") + "/$Tag"
 
 Write-Output "Target version : $Tag"

@@ -1,11 +1,11 @@
-"""Strictly read-only CI & Release Gate validator for Gemini PC Agent (M6 / T-021..T-022).
+"""Strictly read-only CI & Release Gate validator for Stanzact PC Agent (M6 / T-021..T-022).
 
 Verifies:
   1. `config.example.json` validity & security invariants (`admin.host == 127.0.0.1`, port non-collision, `tunnel.https_port`).
   2. All shell scripts (`*.sh`) exist, start with a shebang, and use pure LF line endings (no CRLF).
   3. All Python sources (root `*.py`, `tools/*.py`, `tests/*.py`) parse cleanly via `ast.parse` with zero conflict markers.
   4. `VERSION` follows SemVer (`X.Y.Z` or `X.Y.Z-rc.N`) and matches optional `--tag v...`.
-  5. `.github/workflows/release.yml` preserves `"$TAG - Gemini Agent"` release title and invokes `release_gate.py`.
+  5. `.github/workflows/release.yml` preserves `"$TAG - Stanzact Agent"` release title and invokes `release_gate.py`.
 """
 
 from __future__ import annotations
@@ -122,11 +122,11 @@ def validate_release_workflow(base_dir: Path) -> tuple[bool, str]:
     if not rw.is_file():
         return False, "Missing .github/workflows/release.yml"
     text = rw.read_text(encoding="utf-8")
-    if '"$TAG - Gemini Agent"' not in text:
-        return False, '.github/workflows/release.yml must preserve --title "$TAG - Gemini Agent"'
+    if '"$TAG - Stanzact Agent"' not in text:
+        return False, '.github/workflows/release.yml must preserve --title "$TAG - Stanzact Agent"'
     if "release_gate.py" not in text:
         return False, ".github/workflows/release.yml must invoke release_gate.py gate check"
-    return True, '.github/workflows/release.yml preserves "$TAG - Gemini Agent" title and enforces release_gate.py'
+    return True, '.github/workflows/release.yml preserves "$TAG - Stanzact Agent" title and enforces release_gate.py'
 
 
 def run_release_gate(base_dir: Path | str | None = None, *, tag: str = "") -> dict[str, Any]:
@@ -156,7 +156,7 @@ def run_release_gate(base_dir: Path | str | None = None, *, tag: str = "") -> di
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Gemini PC Agent Release Gate validator")
+    parser = argparse.ArgumentParser(description="Stanzact PC Agent Release Gate validator")
     parser.add_argument("--base-dir", default="", help="Repository root directory")
     parser.add_argument("--tag", default="", help="Optional Git release tag (e.g. v1.5.0 or v1.5.0-rc.1)")
     parser.add_argument("--json", action="store_true", help="Output structured JSON")

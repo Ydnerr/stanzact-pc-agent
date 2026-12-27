@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Gemini PC Agent - Verified Linux Installer / Updater (T-028)
+#  Stanzact PC Agent - Verified Linux Installer / Updater (T-028)
 #
 #  Pins installation to a stable GitHub Release tag (or explicit --tag / GPA_TAG),
 #  verifies SHA256SUMS.txt before extracting, preserves existing config/tokens,
@@ -9,9 +9,9 @@
 set -euo pipefail
 
 TAG="${GPA_TAG:-}"
-TARGET_DIR="${GPA_DIR:-$HOME/gemini-pc-agent}"
-API_BASE="${GPA_API_BASE:-https://api.github.com/repos/AmajinXLab/gemini-pc-agent}"
-DOWNLOAD_BASE="${GPA_DOWNLOAD_BASE:-https://github.com/AmajinXLab/gemini-pc-agent/releases/download}"
+TARGET_DIR="${GPA_DIR:-$HOME/stanzact-pc-agent}"
+API_BASE="${GPA_API_BASE:-https://api.github.com/repos/Ydnerr/stanzact-pc-agent}"
+DOWNLOAD_BASE="${GPA_DOWNLOAD_BASE:-https://github.com/Ydnerr/stanzact-pc-agent/releases/download}"
 SKIP_SETUP=0
 
 while [[ $# -gt 0 ]]; do
@@ -153,10 +153,10 @@ if str(rel.get("tag_name") or "") != req:
 PY
 fi
 
-ARCHIVE_NAME="gemini-pc-agent-${TAG}.tar.gz"
+ARCHIVE_NAME="stanzact-pc-agent-${TAG}.tar.gz"
 REL_DL_BASE="${DOWNLOAD_BASE%/}/${TAG}"
 
-echo "=== Gemini PC Agent Verified Installer (Linux) ==="
+echo "=== Stanzact PC Agent Verified Installer (Linux) ==="
 echo "Target version : $TAG"
 echo "Target folder  : $TARGET_DIR"
 

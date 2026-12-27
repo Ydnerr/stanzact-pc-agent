@@ -1,4 +1,4 @@
-"""Multi-profile preset manager for Gemini PC Agent (Tahap 7B).
+"""Multi-profile preset manager for Stanzact PC Agent (Tahap 7B).
 
 Stores custom user profiles in ``profiles.json`` alongside 3 built-in presets
 so users can hot-swap Access Scope, Tool Policy, and Agent Persona in 1 click.

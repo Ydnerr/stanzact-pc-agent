@@ -1,4 +1,4 @@
-"""Central platform capability registry and multi-node summary for Gemini PC Agent (M4 / INC-005).
+"""Central platform capability registry and multi-node summary for Stanzact PC Agent (M4 / INC-005).
 
 Provides one authoritative capability map used identically by:
 - MCP tool discovery (`PolicyFastMCP.list_tools`)

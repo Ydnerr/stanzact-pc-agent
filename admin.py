@@ -1,5 +1,5 @@
 """
-Gemini PC Agent — Local Admin Dashboard (Fase 1: Dashboard Inti).
+Stanzact PC Agent — Local Admin Dashboard (Fase 1: Dashboard Inti).
 
 Non-negotiable security rules:
   1. ALWAYS binds to 127.0.0.1 (never 0.0.0.0, never exposed through tunnel).
@@ -77,7 +77,7 @@ ACTION_LOG = LOGS_DIR / "actions.log"
 URL_FILE = BASE_DIR / "public-url.txt"
 
 ADMIN_HOST = "127.0.0.1"  # NON-NEGOTIABLE
-SESSION_COOKIE = "gemini_admin_session"
+SESSION_COOKIE = "stanzact_admin_session"
 _FALLBACK_JWT_SECRET = secrets.token_bytes(32)
 _REVOKED_JTIS: set[str] = set()
 CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -116,7 +116,7 @@ _SYS_HISTORY: deque[dict[str, Any]] = deque(maxlen=30)
 _LOGIN_FAILS: dict[str, list[float]] = {}
 _SESSION_LAST_SEEN: dict[str, float] = {}
 _PENDING_TOTP_SECRET: str | None = None
-GITHUB_LATEST_RELEASE_URL = "https://api.github.com/repos/AmajinXLab/gemini-pc-agent/releases/latest"
+GITHUB_LATEST_RELEASE_URL = "https://api.github.com/repos/Ydnerr/stanzact-pc-agent/releases/latest"
 UPDATE_CACHE_TTL_SEC = 6 * 3600
 _UPDATE_CACHE: dict[str, Any] = {"ts": 0.0, "data": None}
 
@@ -161,7 +161,7 @@ def _get_jwt_secret() -> bytes:
     tok = _load_admin_token()
     if not tok:
         return _FALLBACK_JWT_SECRET
-    return hashlib.sha256(b"gemini-pc-agent-admin-jwt-v1:" + tok.encode("utf-8")).digest()
+    return hashlib.sha256(b"stanzact-pc-agent-admin-jwt-v1:" + tok.encode("utf-8")).digest()
 
 
 def _issue_session(remember_minutes: int | None = None) -> tuple[str, str, int]:
@@ -491,14 +491,14 @@ def _check_github_update(force: bool = False) -> dict[str, Any]:
         return {**cached_data, "cached": True}
 
     current = cfg.get_app_version()
-    fallback_url = "https://github.com/AmajinXLab/gemini-pc-agent/releases"
+    fallback_url = "https://github.com/Ydnerr/stanzact-pc-agent/releases"
     checked_at = datetime.now().isoformat(timespec="seconds")
     try:
         req = urllib.request.Request(
             GITHUB_LATEST_RELEASE_URL,
             headers={
                 "Accept": "application/vnd.github+json",
-                "User-Agent": f"GeminiPCAgent/{current}",
+                "User-Agent": f"StanzactPCAgent/{current}",
             },
         )
         with urllib.request.urlopen(req, timeout=5.0) as resp:
@@ -1591,13 +1591,13 @@ async def api_export_obsidian(request: Request) -> JSONResponse:
     export_dir_cfg = str(cfg.get("features.obsidian_export_dir", "") or "").strip()
     target_dir = Path(export_dir_cfg).expanduser() if export_dir_cfg else DEFAULT_EXPORTS_DIR
     target_dir.mkdir(parents=True, exist_ok=True)
-    fname = f"{datetime.now().strftime('%Y-%m-%d_%H%M%S')}_Gemini_Agent_Session.md"
+    fname = f"{datetime.now().strftime('%Y-%m-%d_%H%M%S')}_Stanzact_Agent_Session.md"
     out_path = target_dir / fname
     lines = [
         "---",
         "tags:",
         "  - automation",
-        "  - gemini-agent",
+        "  - stanzact-agent",
         "  - session-log",
         f"created: {datetime.now().strftime('%Y-%m-%d')}",
         "---",

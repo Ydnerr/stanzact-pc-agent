@@ -30,8 +30,8 @@ class UIATests(unittest.TestCase):
     def test_click_searches_beyond_first_200_controls(self):
         def query(cmd, **kwargs):
             env = kwargs["env"]
-            name = env["GEMINI_UIA_NAME"].lower()
-            kind = env["GEMINI_UIA_TYPE"].lower()
+            name = env["STANZACT_UIA_NAME"].lower()
+            kind = env["STANZACT_UIA_TYPE"].lower()
             rows = [{"type": "Text", "name": "Save", "id": ""}] * 250
             rows.append({"type": "Button", "name": "OK", "id": "saveAs", "cx": 4, "cy": 8})
             matches = [row for row in rows if (not kind or row["type"].lower() == kind)
@@ -45,12 +45,12 @@ class UIATests(unittest.TestCase):
 
     def test_inspect_passes_literal_filters_separately_from_script(self):
         name = "User's [draft]"
-        with patch.dict(os.environ, {"GEMINI_AGENT_TOKEN": "dummy"}):
+        with patch.dict(os.environ, {"STANZACT_AGENT_TOKEN": "dummy"}):
             self.tools["inspect_ui"](name_filter=name, control_type="Edit")
         self.assertNotIn(name, self.run.call_args.args[0][-1])
         env = self.run.call_args.kwargs["env"]
-        self.assertNotIn("GEMINI_AGENT_TOKEN", env.keys())
-        self.assertEqual((env["GEMINI_UIA_NAME"], env["GEMINI_UIA_TYPE"]), (name, "Edit"))
+        self.assertNotIn("STANZACT_AGENT_TOKEN", env.keys())
+        self.assertEqual((env["STANZACT_UIA_NAME"], env["STANZACT_UIA_TYPE"]), (name, "Edit"))
 
     def test_inspect_normalizes_filters(self):
         for filters, expected in [
@@ -61,7 +61,7 @@ class UIATests(unittest.TestCase):
             with self.subTest(filters=filters):
                 self.tools["inspect_ui"](**filters)
                 env = self.run.call_args.kwargs["env"]
-                self.assertEqual((env["GEMINI_UIA_NAME"], env["GEMINI_UIA_TYPE"]), expected)
+                self.assertEqual((env["STANZACT_UIA_NAME"], env["STANZACT_UIA_TYPE"]), expected)
 
     def test_empty_click_name_never_selects_first_result(self):
         self.run.return_value = SimpleNamespace(
@@ -80,7 +80,7 @@ class UIATests(unittest.TestCase):
     def test_powershell_filters_before_adding_results(self):
         script = uia._UIA_PS_SCRIPT
         add = script.index("[void]$items.Add(")
-        for check in ("if ($env:GEMINI_UIA_TYPE", "if ($env:GEMINI_UIA_NAME"):
+        for check in ("if ($env:STANZACT_UIA_TYPE", "if ($env:STANZACT_UIA_NAME"):
             self.assertLess(script.index(check), add)
 
 

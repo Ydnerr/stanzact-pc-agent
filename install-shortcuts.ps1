@@ -22,31 +22,31 @@ function New-Shortcut {
 }
 
 $icons = @{
-    Start  = "$Root\Gemini Agent - Start.cmd,0"
-    Stop   = "$Root\Gemini Agent - Stop.cmd,0"
-    Status = "$Root\Gemini Agent - Status.cmd,0"
+    Start  = "$Root\Stanzact Agent - Start.cmd,0"
+    Stop   = "$Root\Stanzact Agent - Stop.cmd,0"
+    Status = "$Root\Stanzact Agent - Status.cmd,0"
 }
 
 $targets = @{
-    Start  = "$Root\Gemini Agent - Start.cmd"
-    Stop   = "$Root\Gemini Agent - Stop.cmd"
-    Status = "$Root\Gemini Agent - Status.cmd"
+    Start  = "$Root\Stanzact Agent - Start.cmd"
+    Stop   = "$Root\Stanzact Agent - Stop.cmd"
+    Status = "$Root\Stanzact Agent - Status.cmd"
 }
 
 $descs = @{
-    Start  = "Start Gemini Web PC Agent (MCP server + Tailscale Funnel, permanent URL). Copies the MCP URL to the clipboard."
-    Stop   = "Stop Gemini Web PC Agent (MCP server + watchdog + tunnel)."
-    Status = "Check Gemini Web PC Agent status and health."
+    Start  = "Start Claude PC Agent (MCP server + Tailscale Funnel, permanent URL). Copies the MCP URL to the clipboard."
+    Stop   = "Stop Claude PC Agent (MCP server + watchdog + tunnel)."
+    Status = "Check Claude PC Agent status and health."
 }
 
-New-Shortcut -Path (Join-Path $Desktop "Gemini Agent - $Action.lnk") `
+New-Shortcut -Path (Join-Path $Desktop "Stanzact Agent - $Action.lnk") `
              -Target $targets[$Action] -Icon $icons[$Action] -Desc $descs[$Action] -WorkDir $Root
 
-New-Shortcut -Path (Join-Path $StartMenu "Gemini Agent - $Action.lnk") `
+New-Shortcut -Path (Join-Path $StartMenu "Stanzact Agent - $Action.lnk") `
              -Target $targets[$Action] -Icon $icons[$Action] -Desc $descs[$Action] -WorkDir $Root
 
 Write-Output "===SUMMARY==="
 Write-Output "Desktop: $Desktop"
 Write-Output "StartMenu: $StartMenu"
-Write-Output "Created: Gemini Agent - $Action.lnk (Desktop + Start Menu)"
+Write-Output "Created: Stanzact Agent - $Action.lnk (Desktop + Start Menu)"
 Write-Output "============="

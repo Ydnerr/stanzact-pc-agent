@@ -1,5 +1,5 @@
 r"""
-Watchdog for the Gemini PC Agent.
+Watchdog for the Stanzact PC Agent.
 
 Keeps the MCP server and the public tunnel alive:
   - restarts the MCP server if it crashes
@@ -439,7 +439,7 @@ def load_mcp_token(base_dir: Path | None = None) -> str:
         except OSError:
             pass
     if base_dir is None:
-        return os.environ.get("GEMINI_AGENT_TOKEN", "").strip()
+        return os.environ.get("STANZACT_AGENT_TOKEN", "").strip()
     return ""
 
 
@@ -572,9 +572,9 @@ def spawn_server(port: int, token: str = "") -> subprocess.Popen:
         env = dict(pos.gui_env())
         # gui_env() deliberately strips secrets from child processes, but the
         # MCP server needs this one to enable path-token authentication.
-        effective_token = token or os.environ.get("GEMINI_AGENT_TOKEN", "")
+        effective_token = token or os.environ.get("STANZACT_AGENT_TOKEN", "")
         if effective_token:
-            env["GEMINI_AGENT_TOKEN"] = effective_token
+            env["STANZACT_AGENT_TOKEN"] = effective_token
         kwargs["env"] = env
     return subprocess.Popen(
         [python, str(BASE / "server.py"), str(port)],
@@ -936,7 +936,7 @@ def _exec_scheduled_task(task: dict) -> None:
 
 
 def run_due_scheduled_tasks() -> None:
-    """F-303: Run due local scheduled tasks from tasks.json without Gemini."""
+    """F-303: Run due local scheduled tasks from tasks.json without Claude."""
     try:
         if not cfg.get("features.scheduled_tasks", True):
             return
@@ -1180,7 +1180,7 @@ def main() -> int:
             admin_enabled = False
 
         if token:
-            os.environ["GEMINI_AGENT_TOKEN"] = token
+            os.environ["STANZACT_AGENT_TOKEN"] = token
 
         log(
             f"watchdog starting (mode={mode}, target={target}, port={PORT}, "
@@ -1256,9 +1256,9 @@ def main() -> int:
                             log(f"MCP server exited (code {server.returncode}) - restarting")
                     token = load_mcp_token()
                     if token:
-                        os.environ["GEMINI_AGENT_TOKEN"] = token
+                        os.environ["STANZACT_AGENT_TOKEN"] = token
                     else:
-                        os.environ.pop("GEMINI_AGENT_TOKEN", None)
+                        os.environ.pop("STANZACT_AGENT_TOKEN", None)
                     server = spawn_server(PORT, token)
                     server_started_at = time.monotonic()
                     server_unhealthy_streak = 0
@@ -1305,9 +1305,9 @@ def main() -> int:
                     graceful_stop_process(server.pid)
                     token = load_mcp_token()
                     if token:
-                        os.environ["GEMINI_AGENT_TOKEN"] = token
+                        os.environ["STANZACT_AGENT_TOKEN"] = token
                     else:
-                        os.environ.pop("GEMINI_AGENT_TOKEN", None)
+                        os.environ.pop("STANZACT_AGENT_TOKEN", None)
                     server = spawn_server(PORT, token)
                     server_started_at = time.monotonic()
                     server_unhealthy_streak = 0

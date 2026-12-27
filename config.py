@@ -1,5 +1,5 @@
 """
-Thread-safe configuration loader/writer for Gemini PC Agent (F-001 / F-002).
+Thread-safe configuration loader/writer for Stanzact PC Agent (F-001 / F-002).
 
 Single source of truth: ``config.json`` in the project root.
 - Cached by file mtime for zero-overhead hot-reload.

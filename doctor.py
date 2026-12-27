@@ -1,4 +1,4 @@
-"""Strictly read-only self-diagnostic CLI for Gemini PC Agent (M5 / T-018..T-019).
+"""Strictly read-only self-diagnostic CLI for Stanzact PC Agent (M5 / T-018..T-019).
 
 Outputs structured PASS / WARN / FAIL checks across 6 categories:
   1. System
@@ -117,7 +117,7 @@ def _collect_secrets_readonly(base_dir: Path, config_data: dict[str, Any]) -> li
         "admin-token.txt",
         "admin-totp.txt",
     }
-    env_tok = os.environ.get("GEMINI_AGENT_TOKEN", "").strip()
+    env_tok = os.environ.get("STANZACT_AGENT_TOKEN", "").strip()
     if len(env_tok) >= 6:
         seen.add(env_tok)
         found.append(env_tok)
@@ -609,7 +609,7 @@ def _check_security(
     pol_status = "WARN" if (req_apr and apr_to > 15) else "PASS"
     pol_note = f"profile={prof} default_policy={def_pol} require_approval={req_apr} approval_timeout={apr_to}s access_scope={scope_mode}"
     if pol_status == "WARN":
-        pol_note += " (approval timeout > 15s may hit Gemini Web gateway timeout)"
+        pol_note += " (approval timeout > 15s may hit Claude gateway timeout)"
     checks.append(_make_check("Security", "policy_and_scope", pol_status, pol_note))
 
     with (
@@ -903,7 +903,7 @@ def run_doctor(
 def format_doctor_report(report: dict[str, Any]) -> str:
     """Format diagnostic report as concise human-readable text grouped by category."""
     lines = [
-        f"=== Gemini PC Agent Doctor ({report.get('node', 'PCAgent')} / {report.get('platform', 'unknown')}) ===",
+        f"=== Stanzact PC Agent Doctor ({report.get('node', 'PCAgent')} / {report.get('platform', 'unknown')}) ===",
     ]
     checks = report.get("checks") or []
     for cat in CATEGORIES:
@@ -1020,7 +1020,7 @@ def write_diagnostic_bundle(
     bundle = build_diagnostic_bundle(base_dir=base_dir, max_log_lines=max_log_lines, report=report)
     if output_path is None:
         ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        out_path = Path(tempfile.gettempdir()) / f"gemini-pc-agent-diagnostics-{ts}.json"
+        out_path = Path(tempfile.gettempdir()) / f"stanzact-pc-agent-diagnostics-{ts}.json"
     else:
         out_path = Path(output_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1033,7 +1033,7 @@ def write_diagnostic_bundle(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Gemini PC Agent read-only self-diagnostic doctor")
+    parser = argparse.ArgumentParser(description="Stanzact PC Agent read-only self-diagnostic doctor")
     parser.add_argument("--base-dir", default="", help="Project base directory (default: repo root)")
     parser.add_argument("--json", action="store_true", help="Output JSON report instead of formatted text")
     parser.add_argument(

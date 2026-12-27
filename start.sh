@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Gemini PC Agent - Start / Restart / Status / Stop (Linux)
+#  Stanzact PC Agent - Start / Restart / Status / Stop (Linux)
 # =============================================================================
 set -euo pipefail
 
@@ -150,7 +150,7 @@ case "$HTTPS_PORT" in
     ;;
 esac
 
-SYSTEMD_UNIT="gemini-pc-agent.service"
+SYSTEMD_UNIT="stanzact-pc-agent.service"
 
 _systemctl_user() {
   local xdg="${XDG_RUNTIME_DIR:-}"
@@ -361,7 +361,7 @@ copy_clipboard() {
 
 if [[ "$ACTION" == "stop" ]]; then
   stop_all
-  echo "Gemini PC Agent stopped cleanly."
+  echo "Stanzact PC Agent stopped cleanly."
   exit 0
 fi
 

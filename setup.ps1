@@ -1,5 +1,5 @@
 # =============================================================================
-#  Gemini PC Agent - First-Time Setup (Windows)
+#  Stanzact PC Agent - First-Time Setup (Windows)
 #
 #  Run once after downloading/cloning:
 #      powershell -ExecutionPolicy Bypass -File .\setup.ps1
@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Root
 
-Write-Output "=== Gemini PC Agent Setup ==="
+Write-Output "=== Stanzact PC Agent Setup ==="
 
 # 1. Verify Python
 $py = (Get-Command python -ErrorAction SilentlyContinue).Source
@@ -97,4 +97,4 @@ Write-Output "     (or -Mode cloudflare for temporary URL, or -Mode none for loc
 Write-Output "  2. Open Local Admin Dashboard:"
 Write-Output "       http://127.0.0.1:8768  (login using token in admin-token.txt)"
 Write-Output "  3. Add your project folder(s) under Security -> Profiles & Scope."
-Write-Output "  4. Paste the copied MCP URL into Gemini Web -> Settings -> Connected Apps -> Add custom app."
+Write-Output "  4. Paste the copied MCP URL into Claude -> Settings -> Connected Apps -> Add custom app."

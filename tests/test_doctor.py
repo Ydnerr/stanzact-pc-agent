@@ -138,7 +138,7 @@ def run_doctor_tests() -> int:
             present_cats == set(doctor.CATEGORIES)
             and healthy_report["summary"]["fail"] == 0
             and healthy_report["overall"] == "PASS"
-            and "=== Gemini PC Agent Doctor" in txt_healthy,
+            and "=== Stanzact PC Agent Doctor" in txt_healthy,
             f"summary={healthy_report['summary']}",
         )
 
@@ -299,8 +299,8 @@ def run_doctor_tests() -> int:
         (sb_bundle / "logs" / "tunnel.log").write_text("Tunnel mode private\n", encoding="utf-8")
         (sb_bundle / "logs" / "actions.log").write_text("NON_ALLOWLISTED_ACTION_LOG\n", encoding="utf-8")
 
-        old_env_tok = os.environ.get("GEMINI_AGENT_TOKEN")
-        os.environ["GEMINI_AGENT_TOKEN"] = canary_env
+        old_env_tok = os.environ.get("STANZACT_AGENT_TOKEN")
+        os.environ["STANZACT_AGENT_TOKEN"] = canary_env
         try:
             bundle_out_path = tdp / "out" / "diag_bundle.json"
             written_path, bundle_obj = doctor.write_diagnostic_bundle(
@@ -311,9 +311,9 @@ def run_doctor_tests() -> int:
             bundle_raw = written_path.read_text(encoding="utf-8")
         finally:
             if old_env_tok is None:
-                os.environ.pop("GEMINI_AGENT_TOKEN", None)
+                os.environ.pop("STANZACT_AGENT_TOKEN", None)
             else:
-                os.environ["GEMINI_AGENT_TOKEN"] = old_env_tok
+                os.environ["STANZACT_AGENT_TOKEN"] = old_env_tok
 
         check(
             "D6: Diagnostic bundle uses strict allowlist (version, os, doctor, config, allowlisted logs only)",

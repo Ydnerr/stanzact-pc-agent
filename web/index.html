@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gemini PC Agent — Admin Dashboard</title>
+  <title>Stanzact PC Agent — Admin Dashboard</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -14,7 +14,7 @@
         <span class="brand-sparkle" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z"/></svg>
         </span>
-        <span class="login-page-title">Gemini PC Agent</span>
+        <span class="login-page-title">Stanzact PC Agent</span>
         <span class="login-host-pill"><span class="dot live"></span>127.0.0.1</span>
       </div>
       <div class="login-header-actions">
@@ -122,7 +122,7 @@
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z"/></svg>
           </span>
           <div>
-            <div class="brand-title">Gemini Agent</div>
+            <div class="brand-title">Stanzact Agent</div>
             <div id="nodeIdentitySub" class="brand-sub">Local Admin · 127.0.0.1</div>
           </div>
         </div>
@@ -252,7 +252,7 @@
       <div id="updateBanner" class="banner hidden" role="status">
         <span id="updateBannerText"></span>
         <div class="controls">
-          <a id="updateReleaseLink" class="btn primary" href="https://github.com/AmajinXLab/gemini-pc-agent/releases" target="_blank" rel="noopener noreferrer" data-i18n="upd_view_release">View Release</a>
+          <a id="updateReleaseLink" class="btn primary" href="https://github.com/Ydnerr/stanzact-pc-agent/releases" target="_blank" rel="noopener noreferrer" data-i18n="upd_view_release">View Release</a>
           <button type="button" id="dismissUpdateBtn" class="btn ghost" data-i18n="upd_dismiss">Dismiss</button>
         </div>
       </div>
@@ -514,7 +514,7 @@
               <div>
                 <div class="panel-title">Per-Tool Policy Control <span class="badge ok-bg">Hot-Reload</span></div>
                 <div class="muted" style="margin-top:4px">
-                  Policy <code>deny</code> hides the tool from Gemini's <code>list_tools</code>. Policy <code>ask</code> pauses in Approvals.
+                  Policy <code>deny</code> hides the tool from Claude's <code>list_tools</code>. Policy <code>ask</code> pauses in Approvals.
                 </div>
                 <div class="controls" style="margin-top:8px">
                   <span class="muted" style="font-size:0.78rem">Default Policy:</span>
@@ -555,7 +555,7 @@
           <div class="panel-box">
             <div class="panel-head">
               <div class="panel-title"><span data-i18n="ext_add_head">Add External App MCP Server</span> <code>mcp_servers.json</code></div>
-              <span class="muted">Exposed to Gemini as <code>&lt;id&gt;__&lt;tool&gt;</code></span>
+              <span class="muted">Exposed to Claude as <code>&lt;id&gt;__&lt;tool&gt;</code></span>
             </div>
             <form id="mcpExtForm" class="form-grid">
               <fieldset>
@@ -745,7 +745,7 @@
           <div class="grid-2">
             <div class="panel-box">
               <div class="panel-head"><div class="panel-title">Prompt Library <code>prompts.json</code></div></div>
-              <p class="muted" style="margin:0 0 10px">Saved prompts here are searchable by Gemini via <code>prompt_list</code> and <code>prompt_get</code> (catalog metadata is also included in <code>agent_bootstrap</code>).</p>
+              <p class="muted" style="margin:0 0 10px">Saved prompts here are searchable by Claude via <code>prompt_list</code> and <code>prompt_get</code> (catalog metadata is also included in <code>agent_bootstrap</code>).</p>
               <form id="promptForm" class="stack-form">
                 <input id="prmTitle" type="text" placeholder="Prompt title (e.g. Daily Disk Health Check)" required>
                 <input id="prmTags" type="text" placeholder="Comma-separated tags (optional)">
@@ -757,11 +757,11 @@
 
             <div class="panel-box">
               <div class="panel-head">
-                <div class="panel-title">Persistent Gemini Memory <code>memory.md</code></div>
+                <div class="panel-title">Persistent Claude Memory <code>memory.md</code></div>
                 <button id="exportObsidianBtn" class="btn-mini">Export Session Markdown</button>
               </div>
               <p class="muted" style="margin:0 0 10px">Shared storage with <code>memory_read</code>, <code>memory_write</code>, and the bootstrap summary in <code>agent_bootstrap</code>.</p>
-              <textarea id="memoryText" rows="14" style="width:100%" placeholder="Store project locations, preferences, and rules for Gemini across sessions..."></textarea>
+              <textarea id="memoryText" rows="14" style="width:100%" placeholder="Store project locations, preferences, and rules for Claude across sessions..."></textarea>
               <div class="controls" style="margin-top:10px">
                 <button id="saveMemoryBtn" class="btn primary">Save Memory</button>
                 <button id="reloadMemoryBtn" class="btn ghost">Reload</button>
@@ -782,7 +782,7 @@
                 <button type="button" id="applyPersonaBtn" class="btn-mini">Apply Persona</button>
               </div>
             </div>
-            <p class="muted" style="margin:0 0 10px">Saved to <code>AGENT_RULES.md</code> and delivered to Gemini Web when calling <code>agent_bootstrap</code> (also exposed at <code>pc://agent/rules</code> and MCP server instructions for clients that support them).</p>
+            <p class="muted" style="margin:0 0 10px">Saved to <code>AGENT_RULES.md</code> and delivered to Claude when calling <code>agent_bootstrap</code> (also exposed at <code>pc://agent/rules</code> and MCP server instructions for clients that support them).</p>
             <textarea id="agentRulesText" rows="10" style="width:100%" placeholder="Write behavioral instructions for the AI Agent..."></textarea>
             <div class="controls" style="margin-top:10px">
               <button type="button" id="saveRulesBtn" class="btn primary">Save Rules</button>
@@ -878,7 +878,7 @@
           <fieldset>
             <legend>Tool Output &amp; Context Guard <span class="badge ok-bg">Hot-Reload</span></legend>
             <label>Max Output Chars (500–200000) <input name="server.max_output_chars" type="number" min="500" max="200000" required></label>
-            <label class="check-row"><input name="server.compact_output" type="checkbox"> Compact Output Mode (strips ANSI/blank-line noise and uses tighter head+tail truncation to slow Gemini Web context growth)</label>
+            <label class="check-row"><input name="server.compact_output" type="checkbox"> Compact Output Mode (strips ANSI/blank-line noise and uses tighter head+tail truncation to slow Claude context growth)</label>
             <label>Compact Mode Max Chars (500–50000) <input name="server.compact_output_chars" type="number" min="500" max="50000" required></label>
           </fieldset>
 
