@@ -1,22 +1,26 @@
-<p align="center">
-  <img src="assets/logo.jpg" alt="Stanzact PC Agent logo" width="320">
-</p>
+<div align="center">
+  <img src="assets/logo.jpg" alt="Stanzact PC Agent logo" width="220">
+  <h1>Stanzact PC Agent</h1>
+  <p><strong>MCP server and offline-first Local Admin Dashboard to let Claude safely control your Windows or Linux PC.</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/MCP-Compatible-blue" alt="MCP compatible">
+    <img src="https://img.shields.io/badge/Claude-claude.ai-orange" alt="Claude">
+    <img src="https://img.shields.io/badge/Python-3.11--3.13-green" alt="Python 3.11 to 3.13">
+    <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey" alt="Windows and Linux">
+    <img src="https://img.shields.io/badge/License-MIT-yellow" alt="MIT license">
+  </p>
+</div>
 
-# Stanzact PC Agent (Windows & Linux)
+> [!IMPORTANT]
+> **Built-in safety guardrails:** OAuth 2.1 + PKCE, folder restrictions (*Access Scope*), a manual *Approval Queue*, and an *Undo Stack* that restores file changes in one click.
 
-An **MCP (Model Context Protocol) server + offline-first Local Admin Dashboard** that lets **Claude** (`claude.ai`) safely control your Windows PC or Linux machine: run shell commands, edit files, inspect UI, automate browsers, manage Git repositories, and bridge external MCP servers — all protected by granular security guardrails.
-
-```
-Claude (claude.ai)                 Your Browser (localhost ONLY)
-        │  HTTPS + OAuth 2.1 (or Legacy Token)         │  http://127.0.0.1:8768
-        ▼                                              ▼
-Tailscale Funnel / Serve (or Cloudflare)       Local Admin Dashboard (admin.py)
-        │  → http://127.0.0.1:8767                     │  (admin-token.txt + CSRF + TOTP)
-        ▼                                              │
-StanzactPCAgent (server.py — 62 MCP tools on Windows / 60 on Linux) ◄── config.json ──► watchdog.py
-        │                                                       (auto-restart + scheduler)
-        ▼
-Windows 10/11 or Linux Desktop/Headless + External MCP Hub (mcp_servers.json)
+```mermaid
+flowchart LR
+    Claude["Claude (claude.ai)"] -->|HTTPS + OAuth 2.1| Tunnel["Tailscale / Cloudflare Tunnel"]
+    Browser["Local browser (127.0.0.1:8768)"] -->|Admin token + TOTP| Admin["Local Admin Dashboard"]
+    Tunnel --> Server["Stanzact PC Agent (127.0.0.1:8767)"]
+    Admin <--> Server
+    Server --> Tools["60-62 MCP tools (shell, files, UI, browser, Git)"]
 ```
 
 ---
@@ -45,6 +49,16 @@ Windows 10/11 or Linux Desktop/Headless + External MCP Hub (mcp_servers.json)
   - **Undo Stack + Diff Viewer**: Automatic snapshots before `write_file`/`edit_file`/`delete_path`/`move_path` with 1-click restore.
   - **Hardening**: Default **OAuth 2.1 + PKCE S256** authentication (`auth.mode = "oauth"`) with RFC 9728/8414/7591/7009/9207/8707 support, dedicated PBKDF2 login password or `admin-token.txt` + optional TOTP 2FA consent page, strict Claude redirect allowlist, and rotating refresh tokens with a configurable concurrent-refresh grace window (`auth.oauth_refresh_grace_seconds`, default `60s`) plus post-grace replay revocation; secondary legacy static-token fallback (`auth.mode = "token"`); separate MCP & Admin tokens, constant-time verification, CSRF protection, sliding-window rate limiter, command regex denylist, shared secret & API-key pattern redaction/write-blocking across `memory_*`, `agent_bootstrap`, `prompt_*`, and shell stdout, plus **Emergency Kill**.
 - **Offline-First Local Admin Dashboard (`http://127.0.0.1:8768`)**: Zero npm/CDN dependencies, **Update Notification Banner** (`GET /api/update/check`), **Dark & Light theme toggle**, **5-language switcher** (`English`, `Bahasa Indonesia`, `中文`, `日本語`, `Español`), configurable persistent login duration (`2h`–`30d`), SSE live status & audit log stream, CPU/RAM/Disk sparklines, Windows Autostart ON/OFF toggle, screenshot gallery, prompt library, persistent `memory.md` & `AGENT_RULES.md` editors, and local scheduled tasks.
+
+---
+
+## Example Prompts
+
+Once connected, try asking Claude:
+
+- "Check current RAM and CPU usage, then show the 5 heaviest processes."
+- "Open my project folder, run git status, and summarize the latest changes."
+- "Take a screenshot of the main screen and help me tidy up my Downloads folder."
 
 ---
 
