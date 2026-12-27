@@ -739,6 +739,7 @@
           <button type="button" class="subtab-btn active" data-subtab="prompts">Prompts &amp; Memory</button>
           <button type="button" class="subtab-btn" data-subtab="tasks">Scheduled Tasks</button>
           <button type="button" class="subtab-btn" data-subtab="gallery">Gallery &amp; Jobs</button>
+          <button type="button" class="subtab-btn" data-subtab="skill">Skill</button>
         </div>
 
         <div class="subtab-panel active" data-subtab-panel="prompts">
@@ -788,6 +789,23 @@
               <button type="button" id="saveRulesBtn" class="btn primary">Save Rules</button>
               <button type="button" id="reloadRulesBtn" class="btn ghost">Reload</button>
             </div>
+          </div>
+        </div>
+
+        <div class="subtab-panel" data-subtab-panel="skill">
+          <div class="panel-box">
+            <div class="panel-head">
+              <div class="panel-title">Claude Skill <code>SKILL.md</code> <span class="badge ok-bg" id="skillBadge">default</span></div>
+              <div class="controls" style="margin:0">
+                <input type="file" id="skillFile" accept=".md,text/markdown" hidden>
+                <button type="button" id="uploadSkillBtn" class="btn-mini">Upload</button>
+                <button type="button" id="resetSkillBtn" class="btn-mini">Reset</button>
+                <button type="button" id="copySkillBtn" class="btn-mini">Copy</button>
+                <button type="button" id="downloadSkillBtn" class="btn-mini">Download</button>
+              </div>
+            </div>
+            <p class="muted" style="margin:0 0 10px">Add this file as a skill in Claude so it calls <code>agent_bootstrap</code> at the start of each session. Uploading here only stores the file; it does not update the skill inside Claude.</p>
+            <textarea id="skillText" rows="20" style="width:100%" readonly></textarea>
           </div>
         </div>
 

@@ -1785,6 +1785,53 @@ async def api_profiles_delete(request: Request) -> JSONResponse:
     return JSONResponse({"ok": True, "message": msg})
 
 
+SKILL_DIR = Path(__file__).resolve().parent / "agent-skill"
+SKILL_MAX_BYTES = 64 * 1024
+
+
+async def api_agent_skill_get(request: Request) -> JSONResponse:
+    err = _require_auth(request)
+    if err:
+        return err
+    custom = SKILL_DIR / "SKILL.custom.md"
+    is_custom = custom.is_file()
+    path = custom if is_custom else SKILL_DIR / "SKILL.md"
+    try:
+        content = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return JSONResponse({"error": f"Could not read agent-skill/{path.name}."}, status_code=404)
+    return JSONResponse({"content": content, "custom": is_custom})
+
+
+async def api_agent_skill_put(request: Request) -> JSONResponse:
+    err = _require_auth(request, mutating=True)
+    if err:
+        return err
+    try:
+        body = await request.json()
+        content = body["content"]
+    except Exception:
+        return JSONResponse({"error": "Invalid JSON body."}, status_code=400)
+    if not isinstance(content, str) or not content.strip():
+        return JSONResponse({"error": "File is empty."}, status_code=400)
+    if len(content.encode("utf-8", "replace")) > SKILL_MAX_BYTES:
+        return JSONResponse({"error": "File is larger than 64 KB."}, status_code=400)
+    try:
+        SKILL_DIR.mkdir(exist_ok=True)
+        (SKILL_DIR / "SKILL.custom.md").write_text(content, encoding="utf-8")
+    except (OSError, UnicodeEncodeError):
+        return JSONResponse({"error": "Could not save the file."}, status_code=500)
+    return JSONResponse({"ok": True})
+
+
+async def api_agent_skill_reset(request: Request) -> JSONResponse:
+    err = _require_auth(request, mutating=True)
+    if err:
+        return err
+    (SKILL_DIR / "SKILL.custom.md").unlink(missing_ok=True)
+    return JSONResponse({"ok": True})
+
+
 async def api_agent_rules_get(request: Request) -> JSONResponse:
     err = _require_auth(request)
     if err:
@@ -2236,6 +2283,9 @@ def build_app():
         Route("/api/jobs/{job_id:str}/stop", api_jobs_stop, methods=["POST"]),
         Route("/api/memory", api_memory_get, methods=["GET"]),
         Route("/api/memory", api_memory_put, methods=["PUT"]),
+        Route("/api/agent-skill", api_agent_skill_get, methods=["GET"]),
+        Route("/api/agent-skill", api_agent_skill_put, methods=["PUT"]),
+        Route("/api/agent-skill", api_agent_skill_reset, methods=["DELETE"]),
         Route("/api/agent-rules", api_agent_rules_get, methods=["GET"]),
         Route("/api/agent-rules", api_agent_rules_put, methods=["PUT"]),
         Route("/api/agent-rules/preset", api_agent_rules_preset, methods=["POST"]),

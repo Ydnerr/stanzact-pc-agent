@@ -1581,6 +1581,62 @@
     return state.activeSubTabs[group] || SUBTAB_DEFAULTS[group] || "";
   }
 
+  async function loadSkill() {
+    if (!$("skillText")) return;
+    const r = await api("/api/agent-skill");
+    const d = await r.json();
+    $("skillText").value = d.content || "";
+    $("skillBadge").textContent = d.custom ? "custom" : "default";
+    if (!r.ok) showToast(d.error || "Could not load SKILL.md.");
+  }
+
+  if ($("copySkillBtn")) {
+    $("copySkillBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("skillText").value);
+        showToast("SKILL.md copied to clipboard.");
+      } catch (e) {
+        $("skillText").select();
+        showToast("Copy failed. Text is selected, copy it manually.");
+      }
+    });
+    $("downloadSkillBtn").addEventListener("click", () => {
+      const url = URL.createObjectURL(new Blob([$("skillText").value], { type: "text/markdown" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "SKILL.md";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  }
+
+  if ($("uploadSkillBtn")) {
+    $("uploadSkillBtn").addEventListener("click", () => $("skillFile").click());
+    $("skillFile").addEventListener("change", async () => {
+      const file = $("skillFile").files[0];
+      $("skillFile").value = "";
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith(".md") || file.size > 64 * 1024) {
+        showToast("Choose a .md file up to 64 KB.");
+        return;
+      }
+      const r = await api("/api/agent-skill", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: await file.text() }),
+      });
+      const d = await r.json();
+      showToast(r.ok ? "Custom SKILL.md saved." : d.error || "Upload failed.");
+      if (r.ok) loadSkill();
+    });
+    $("resetSkillBtn").addEventListener("click", async () => {
+      if (!confirm("Delete your custom SKILL.md and use the default one?")) return;
+      const r = await api("/api/agent-skill", { method: "DELETE" });
+      showToast(r.ok ? "Default SKILL.md restored." : "Reset failed.");
+      if (r.ok) loadSkill();
+    });
+  }
+
   function persistRoute(tab, subtab) {
     try {
       localStorage.setItem(STORAGE_KEYS.activeTab, tab);
@@ -1615,6 +1671,7 @@
     } else if (group === "workspace") {
       if (subtab === "prompts") { loadPrompts(); loadMemory(); loadAgentRules(); }
       if (subtab === "tasks") loadTasks();
+      if (subtab === "skill") loadSkill();
       if (subtab === "gallery") { loadShots(); loadJobs(); loadRecentCommands(); }
     } else if (group === "logs") {
       if (subtab === "system") {
