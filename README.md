@@ -109,6 +109,26 @@ in the dashboard (`http://127.0.0.1:8768`).
 
 ---
 
+## Claude Skill
+
+[agent-skill/SKILL.md](agent-skill/SKILL.md) teaches Claude to call `agent_bootstrap` first, verify its actions and respect the security limits.
+
+**Add it to Claude**
+
+1. Put the file in a folder named after the skill and zip it:
+   ```bash
+   mkdir -p /tmp/stanzact-pc-agent && cp agent-skill/SKILL.md /tmp/stanzact-pc-agent/
+   (cd /tmp && zip -r stanzact-pc-agent.zip stanzact-pc-agent)
+   ```
+2. Make sure **Code execution and file creation** is on, then upload the ZIP in Claude's skills settings (**Customize → Skills**, or the **Plugins** page in newer versions).
+3. Start a new chat. Claude picks the skill when it fits your request, or you can ask for it by name: *"Use the stanzact-pc-agent skill to check my PC status."*
+
+**Manage it in the dashboard**
+
+Open **Workspace → Skill** to view, copy or download the file, upload your own version (`.md`, up to 64 KB), or reset to the default. A custom version is saved as `agent-skill/SKILL.custom.md` and ignored by Git. Uploading in the dashboard does not update the skill inside Claude; upload it to Claude again (if you use the custom file, save it as `SKILL.md` in the ZIP).
+
+---
+
 ## Quick Start (Windows 10/11)
 
 ### Prerequisites
@@ -155,7 +175,7 @@ From here you can toggle **Windows Autostart (ON/OFF)**, set **Access Scope** (`
 2. **Default (OAuth 2.1 + PKCE `S256`)**: Paste your clean MCP URL: `https://<your-host>.ts.net/mcp` (no secret in the URL). Claude discovers `/.well-known/oauth-protected-resource/mcp`, registers via `/oauth/register`, and opens your local Stanzact PC Agent consent screen — sign in with your OAuth password (or `admin-token.txt` if no custom password is set via `POST /api/oauth/password`, plus TOTP 2FA if enabled) and click **Approve**.
    - *Secondary fallback (Legacy Static Token)*: For MCP clients that do not support OAuth 2.1, set `"auth": { "mode": "token" }` in `config.json`, restart the agent, and use `https://<your-host>.ts.net/<TOKEN>/mcp`.
 3. Approve the connection — Claude can now see and invoke your enabled PC tools.
-4. *(Recommended)* Add [agent-skill/SKILL.md](agent-skill/SKILL.md) as a skill so the assistant calls `agent_bootstrap` at session start.
+4. *(Recommended)* Add the [Claude Skill](#claude-skill) so the assistant calls `agent_bootstrap` at session start.
 
 ---
 
