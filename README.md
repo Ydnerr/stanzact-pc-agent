@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.jpg" alt="Stanzact PC Agent logo" width="320">
+</p>
+
 # Stanzact PC Agent (Windows & Linux)
 
 An **MCP (Model Context Protocol) server + offline-first Local Admin Dashboard** that lets **Claude** (`claude.ai`) safely control your Windows PC or Linux machine: run shell commands, edit files, inspect UI, automate browsers, manage Git repositories, and bridge external MCP servers — all protected by granular security guardrails.
