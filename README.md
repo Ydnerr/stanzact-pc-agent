@@ -56,6 +56,18 @@ Windows 10/11 or Linux Desktop/Headless + External MCP Hub (mcp_servers.json)
 
 ---
 
+## Connect to Claude
+
+Unofficial: this project is not made or endorsed by Anthropic. It is based on
+[AmajinXLab/gemini-pc-agent](https://github.com/AmajinXLab/gemini-pc-agent) (MIT).
+
+1. Keep `auth.mode` as `oauth` and set `auth.public_base_url` in `config.json` to your public HTTPS URL.
+2. Start the agent and point your tunnel to `http://127.0.0.1:8767`.
+3. In Claude: **Settings → Connectors → Add custom connector**, URL `https://<your-domain>/mcp`.
+4. Connect, sign in on the consent page, and approve.
+
+---
+
 ## Quick Start (Windows 10/11)
 
 ### Prerequisites

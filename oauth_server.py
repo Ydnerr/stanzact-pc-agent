@@ -62,6 +62,11 @@ CSRF_COOKIE_NAME = "gpa_oauth_csrf"
 DEFAULT_SCOPE = "mcp:tools"
 ALLOWED_SCOPES = ("mcp:tools",)
 
+# Claude (claude.ai / Claude apps) OAuth callback: only this exact path is accepted,
+# so no other page on these hosts can receive an authorization code.
+CLAUDE_REDIRECT_HOSTS = frozenset({"claude.ai", "claude.com"})
+CLAUDE_REDIRECT_PATH = "/api/mcp/auth_callback"
+
 # Official Google Gemini Web OAuth redirect hosts (strictly HTTPS + /r/ or /a/ path)
 DEFAULT_GOOGLE_REDIRECT_HOSTS = frozenset(
     {
@@ -466,6 +471,14 @@ def is_redirect_uri_allowed(uri: str) -> tuple[bool, str]:
             return False, "Google redirect_uri must use https"
         if not (path.startswith("/r/") or path.startswith("/a/")):
             return False, "Google redirect_uri path must start with /r/ or /a/"
+        return True, ""
+
+    # Claude custom connector callback (stricter than the extra-hosts list below)
+    if host in CLAUDE_REDIRECT_HOSTS:
+        if scheme != "https":
+            return False, "Claude redirect_uri must use https"
+        if path != CLAUDE_REDIRECT_PATH:
+            return False, f"Claude redirect_uri path must be {CLAUDE_REDIRECT_PATH}"
         return True, ""
 
     # Optional user-configured extra HTTPS redirect hosts
