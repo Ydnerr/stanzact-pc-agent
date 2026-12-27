@@ -113,21 +113,33 @@ in the dashboard (`http://127.0.0.1:8768`).
 
 [agent-skill/SKILL.md](agent-skill/SKILL.md) teaches Claude to call `agent_bootstrap` first, verify its actions and respect the security limits.
 
-**Add it to Claude**
+<div align="center">
 
-1. Put the file in a folder named after the skill and zip it:
+| Skills in the dashboard | Skills loaded in Claude |
+|:---:|:---:|
+| <img src="assets/skill-dashboard.jpg" alt="Skill tab listing installed skills" width="300"> | <img src="assets/skill-claude.jpg" alt="Claude listing the skills found on the PC" width="300"> |
+
+</div>
+
+### Add the built-in skill to Claude
+
+1. Zip the file inside a folder named after the skill:
    ```bash
    mkdir -p /tmp/stanzact-pc-agent && cp agent-skill/SKILL.md /tmp/stanzact-pc-agent/
    (cd /tmp && zip -r stanzact-pc-agent.zip stanzact-pc-agent)
    ```
-2. Make sure **Code execution and file creation** is on, then upload the ZIP in Claude's skills settings (**Customize → Skills**, or the **Plugins** page in newer versions).
+2. Turn on **Code execution and file creation**, then upload the ZIP in Claude's skills settings (**Customize → Skills**, or the **Plugins** page in newer versions).
 3. Start a new chat. Claude picks the skill when it fits your request, or you can ask for it by name: *"Use the stanzact-pc-agent skill to check my PC status."*
 
-**Manage it in the dashboard**
+### Manage skills in the dashboard
 
-Open **Workspace → Skill** to see every installed skill, download the built-in one, or remove uploaded ones one by one, and to upload your own `SKILL.md` files (up to 20 skills, 64 KB each). Each one is saved as `agent-skill/custom/<name>/SKILL.md`, using the `name:` in the file, and is ignored by Git. Uploading an identical skill is skipped, and a changed one with the same name asks before replacing it.
+Open **Workspace → Skill**:
 
-**Load uploaded skills**
+- **Upload** your own `SKILL.md` files (up to 20 skills, 64 KB each). Each is saved as `agent-skill/custom/<name>/SKILL.md`, using the `name:` in the file, and is ignored by Git.
+- **Remove** uploaded skills one by one. **Download** gets the built-in one.
+- An identical upload is skipped. A changed file with the same name asks before replacing the old one.
+
+### Load uploaded skills in Claude
 
 Uploading in the dashboard does not add the skill to Claude. Paste this prompt in a new chat to load your skills from the PC:
 
