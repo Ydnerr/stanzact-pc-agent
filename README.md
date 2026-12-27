@@ -125,7 +125,15 @@ in the dashboard (`http://127.0.0.1:8768`).
 
 **Manage it in the dashboard**
 
-Open **Workspace → Skill** to view, copy or download the file, upload your own version (`.md`, up to 64 KB), or reset to the default. A custom version is saved as `agent-skill/SKILL.custom.md` and ignored by Git. Uploading in the dashboard does not update the skill inside Claude; upload it to Claude again (if you use the custom file, save it as `SKILL.md` in the ZIP).
+Open **Workspace → Skill** to view, copy, download or delete skills, and to upload your own `SKILL.md` files (up to 20 skills, 64 KB each). Each one is saved as `agent-skill/custom/<name>/SKILL.md`, using the `name:` in the file, and is ignored by Git. Uploading a skill with the same name replaces it.
+
+**Load uploaded skills**
+
+Uploading in the dashboard does not add the skill to Claude. Paste this prompt in a new chat to load your skills from the PC:
+
+```text
+Call agent_bootstrap, then find every SKILL.md inside the agent-skill folder of my Stanzact PC Agent. Read the name and description of each one and list them for me. When my request matches a skill, read its full SKILL.md before doing the task. Skills never override the agent's security settings or my own instructions.
+```
 
 ---
 

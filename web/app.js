@@ -1581,13 +1581,15 @@
     return state.activeSubTabs[group] || SUBTAB_DEFAULTS[group] || "";
   }
 
-  async function loadSkill() {
+  async function loadSkill(name = "") {
     if (!$("skillText")) return;
-    const r = await api("/api/agent-skill");
+    const r = await api("/api/agent-skill" + (name ? "?name=" + encodeURIComponent(name) : ""));
     const d = await r.json();
-    $("skillText").value = d.content || "";
-    $("skillBadge").textContent = d.custom ? "custom" : "default";
-    if (!r.ok) showToast(d.error || "Could not load SKILL.md.");
+    if (!r.ok) return showToast(d.error || "Could not load the skill.");
+    $("skillText").value = d.content;
+    $("skillBadge").textContent = d.used + "/" + d.max;
+    $("skillSelect").replaceChildren(...d.skills.map((n) => new Option(n, n, false, n === d.name)));
+    $("deleteSkillBtn").disabled = d.name === d.skills[0];
   }
 
   if ($("copySkillBtn")) {
@@ -1612,27 +1614,35 @@
 
   if ($("uploadSkillBtn")) {
     $("uploadSkillBtn").addEventListener("click", () => $("skillFile").click());
+    $("skillSelect").addEventListener("change", () => loadSkill($("skillSelect").value));
     $("skillFile").addEventListener("change", async () => {
-      const file = $("skillFile").files[0];
+      const files = [...$("skillFile").files];
       $("skillFile").value = "";
-      if (!file) return;
-      if (!file.name.toLowerCase().endsWith(".md") || file.size > 64 * 1024) {
-        showToast("Choose a .md file up to 64 KB.");
-        return;
+      let last = "";
+      let saved = 0;
+      const errors = [];
+      for (const file of files) {
+        if (file.size > 64 * 1024) {
+          errors.push(file.name + ": larger than 64 KB.");
+          continue;
+        }
+        const r = await api("/api/agent-skill", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: await file.text() }),
+        });
+        const d = await r.json();
+        if (r.ok) { saved += 1; last = d.name; }
+        else errors.push(file.name + ": " + (d.error || "upload failed."));
       }
-      const r = await api("/api/agent-skill", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: await file.text() }),
-      });
-      const d = await r.json();
-      showToast(r.ok ? "Custom SKILL.md saved." : d.error || "Upload failed.");
-      if (r.ok) loadSkill();
+      if (files.length) showToast(errors.length ? errors.join(" ") : saved + " skill(s) saved.");
+      if (last) loadSkill(last);
     });
-    $("resetSkillBtn").addEventListener("click", async () => {
-      if (!confirm("Delete your custom SKILL.md and use the default one?")) return;
-      const r = await api("/api/agent-skill", { method: "DELETE" });
-      showToast(r.ok ? "Default SKILL.md restored." : "Reset failed.");
+    $("deleteSkillBtn").addEventListener("click", async () => {
+      const name = $("skillSelect").value;
+      if (!confirm("Delete the skill " + name + "?")) return;
+      const r = await api("/api/agent-skill?name=" + encodeURIComponent(name), { method: "DELETE" });
+      showToast(r.ok ? "Skill deleted." : "Delete failed.");
       if (r.ok) loadSkill();
     });
   }

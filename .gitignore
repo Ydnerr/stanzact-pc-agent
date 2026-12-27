@@ -52,4 +52,4 @@ promo-video/
 # Syncthing conflict files
 *.sync-conflict-*
 logs/*.pid
-agent-skill/SKILL.custom.md
+agent-skill/custom/

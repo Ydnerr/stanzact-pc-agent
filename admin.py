@@ -1787,20 +1787,41 @@ async def api_profiles_delete(request: Request) -> JSONResponse:
 
 SKILL_DIR = Path(__file__).resolve().parent / "agent-skill"
 SKILL_MAX_BYTES = 64 * 1024
+SKILL_MAX_COUNT = 20
+SKILL_BUILTIN = "stanzact-pc-agent"
+SKILL_NAME_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
+
+
+def _custom_skills() -> list[str]:
+    return sorted(
+        p.parent.name for p in (SKILL_DIR / "custom").glob("*/SKILL.md")
+        if SKILL_NAME_RE.fullmatch(p.parent.name)
+    )
+
+
+def _skill_name(content: str) -> str:
+    front = re.match(r"\A\ufeff?---\s*\n(.*?)\n---", content, re.S)
+    found = front and re.search(r"^name:[ \t]*[\"']?([^\"'\r\n]+)", front.group(1), re.M)
+    return found.group(1).strip() if found else ""
 
 
 async def api_agent_skill_get(request: Request) -> JSONResponse:
     err = _require_auth(request)
     if err:
         return err
-    custom = SKILL_DIR / "SKILL.custom.md"
-    is_custom = custom.is_file()
-    path = custom if is_custom else SKILL_DIR / "SKILL.md"
+    names = _custom_skills()
+    name = request.query_params.get("name") or SKILL_BUILTIN
+    if name != SKILL_BUILTIN and name not in names:
+        return JSONResponse({"error": "Skill not found."}, status_code=404)
+    path = SKILL_DIR / "SKILL.md" if name == SKILL_BUILTIN else SKILL_DIR / "custom" / name / "SKILL.md"
     try:
         content = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
-        return JSONResponse({"error": f"Could not read agent-skill/{path.name}."}, status_code=404)
-    return JSONResponse({"content": content, "custom": is_custom})
+        return JSONResponse({"error": "Could not read the skill."}, status_code=404)
+    return JSONResponse({
+        "name": name, "content": content, "skills": [SKILL_BUILTIN, *names],
+        "used": len(names), "max": SKILL_MAX_COUNT,
+    })
 
 
 async def api_agent_skill_put(request: Request) -> JSONResponse:
@@ -1810,25 +1831,41 @@ async def api_agent_skill_put(request: Request) -> JSONResponse:
     try:
         body = await request.json()
         content = body["content"]
+        size = len(content.encode("utf-8"))
     except Exception:
-        return JSONResponse({"error": "Invalid JSON body."}, status_code=400)
-    if not isinstance(content, str) or not content.strip():
-        return JSONResponse({"error": "File is empty."}, status_code=400)
-    if len(content.encode("utf-8", "replace")) > SKILL_MAX_BYTES:
+        return JSONResponse({"error": "Invalid request body."}, status_code=400)
+    if size > SKILL_MAX_BYTES:
         return JSONResponse({"error": "File is larger than 64 KB."}, status_code=400)
+    name = _skill_name(content.replace("\r\n", "\n"))
+    if not SKILL_NAME_RE.fullmatch(name):
+        return JSONResponse({"error": "SKILL.md needs a 'name:' with lowercase letters, numbers and hyphens."}, status_code=400)
+    if name == SKILL_BUILTIN:
+        return JSONResponse({"error": "That name is used by the built-in skill."}, status_code=400)
+    names = _custom_skills()
+    if name not in names and len(names) >= SKILL_MAX_COUNT:
+        return JSONResponse({"error": "All 20 skill slots are full. Delete one first."}, status_code=400)
     try:
-        SKILL_DIR.mkdir(exist_ok=True)
-        (SKILL_DIR / "SKILL.custom.md").write_text(content, encoding="utf-8")
-    except (OSError, UnicodeEncodeError):
+        folder = SKILL_DIR / "custom" / name
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "SKILL.md").write_text(content, encoding="utf-8")
+    except OSError:
         return JSONResponse({"error": "Could not save the file."}, status_code=500)
-    return JSONResponse({"ok": True})
+    return JSONResponse({"ok": True, "name": name})
 
 
-async def api_agent_skill_reset(request: Request) -> JSONResponse:
+async def api_agent_skill_delete(request: Request) -> JSONResponse:
     err = _require_auth(request, mutating=True)
     if err:
         return err
-    (SKILL_DIR / "SKILL.custom.md").unlink(missing_ok=True)
+    name = request.query_params.get("name", "")
+    if name not in _custom_skills():
+        return JSONResponse({"error": "Only uploaded skills can be deleted."}, status_code=400)
+    folder = SKILL_DIR / "custom" / name
+    try:
+        (folder / "SKILL.md").unlink()
+        folder.rmdir()
+    except OSError:
+        pass
     return JSONResponse({"ok": True})
 
 
@@ -2285,7 +2322,7 @@ def build_app():
         Route("/api/memory", api_memory_put, methods=["PUT"]),
         Route("/api/agent-skill", api_agent_skill_get, methods=["GET"]),
         Route("/api/agent-skill", api_agent_skill_put, methods=["PUT"]),
-        Route("/api/agent-skill", api_agent_skill_reset, methods=["DELETE"]),
+        Route("/api/agent-skill", api_agent_skill_delete, methods=["DELETE"]),
         Route("/api/agent-rules", api_agent_rules_get, methods=["GET"]),
         Route("/api/agent-rules", api_agent_rules_put, methods=["PUT"]),
         Route("/api/agent-rules/preset", api_agent_rules_preset, methods=["POST"]),

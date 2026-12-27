@@ -795,16 +795,17 @@
         <div class="subtab-panel" data-subtab-panel="skill">
           <div class="panel-box">
             <div class="panel-head">
-              <div class="panel-title">Claude Skill <code>SKILL.md</code> <span class="badge ok-bg" id="skillBadge">default</span></div>
+              <div class="panel-title">Claude Skill <code>SKILL.md</code> <span class="badge ok-bg" id="skillBadge">0/20</span></div>
               <div class="controls" style="margin:0">
-                <input type="file" id="skillFile" accept=".md,text/markdown" hidden>
+                <input type="file" id="skillFile" accept=".md,text/markdown" multiple hidden>
                 <button type="button" id="uploadSkillBtn" class="btn-mini">Upload</button>
-                <button type="button" id="resetSkillBtn" class="btn-mini">Reset</button>
+                <button type="button" id="deleteSkillBtn" class="btn-mini">Delete</button>
                 <button type="button" id="copySkillBtn" class="btn-mini">Copy</button>
                 <button type="button" id="downloadSkillBtn" class="btn-mini">Download</button>
               </div>
             </div>
             <p class="muted" style="margin:0 0 10px">Add this file as a skill in Claude so it calls <code>agent_bootstrap</code> at the start of each session. Uploading here only stores the file; it does not update the skill inside Claude.</p>
+            <select id="skillSelect" style="width:100%;margin-bottom:10px"></select>
             <textarea id="skillText" rows="20" style="width:100%" readonly></textarea>
           </div>
         </div>
