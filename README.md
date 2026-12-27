@@ -61,10 +61,41 @@ Windows 10/11 or Linux Desktop/Headless + External MCP Hub (mcp_servers.json)
 Unofficial: this project is not made or endorsed by Anthropic. It is based on
 [AmajinXLab/gemini-pc-agent](https://github.com/AmajinXLab/gemini-pc-agent) (MIT).
 
-1. Keep `auth.mode` as `oauth` and set `auth.public_base_url` in `config.json` to your public HTTPS URL.
-2. Start the agent and point your tunnel to `http://127.0.0.1:8767`.
-3. In Claude: **Settings → Connectors → Add custom connector**, URL `https://<your-domain>/mcp`.
-4. Connect, sign in on the consent page, and approve.
+**Recommended: use your own domain.** A personal domain with a Cloudflare named tunnel keeps the
+URL the same across restarts, so the connector doesn't have to be added again. Temporary
+`trycloudflare.com` URLs change every time.
+
+1. Get this fork and set it up (Ubuntu/Debian; the other Quick Start commands below point to the upstream repo):
+
+   ```bash
+   sudo apt install -y git python3-venv
+   git clone https://github.com/Ydnerr/stanzact-pc-agent.git
+   cd stanzact-pc-agent
+   chmod +x setup.sh start.sh new-token.sh
+   ./setup.sh
+   ```
+
+2. Create the tunnel once (needs `cloudflared` and a domain managed by Cloudflare):
+
+   ```bash
+   cloudflared tunnel login
+   cloudflared tunnel create pc-agent
+   cloudflared tunnel route dns pc-agent agent.example.com
+   ```
+
+3. In `config.json`, keep `auth.mode` as `oauth` and set `auth.public_base_url` to `https://agent.example.com`.
+4. Start the agent, then run the tunnel in another terminal:
+
+   ```bash
+   ./start.sh --mode none
+   cloudflared tunnel run --url http://127.0.0.1:8767 pc-agent
+   ```
+
+5. In Claude: **Settings → Connectors → Add custom connector**, URL `https://agent.example.com/mcp`.
+6. Connect, sign in on the consent page (OAuth password, or `admin-token.txt`), and approve.
+
+Before exposing it, pick the `safe_coding` profile and limit **Access Scope** to your project folders
+in the dashboard (`http://127.0.0.1:8768`).
 
 ---
 
