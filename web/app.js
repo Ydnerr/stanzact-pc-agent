@@ -847,7 +847,7 @@
     $("rlHour").value = rl.per_hour ?? 300;
     $("rlDay").value = rl.per_day ?? 2000;
     $("secReqApr").checked = Boolean(sec.require_approval);
-    $("secAprTimeout").value = sec.approval_timeout_seconds ?? 300;
+    $("secAprTimeout").value = Math.min(8, Math.max(3, Number(sec.approval_timeout_seconds) || 8));
     $("secUndoEnabled").checked = Boolean(sec.undo_enabled);
     $("secUndoMax").value = sec.undo_max_snapshots ?? 20;
 
@@ -873,7 +873,7 @@
         per_day: Number($("rlDay").value || 0),
       },
       require_approval: $("secReqApr").checked,
-      approval_timeout_seconds: Number($("secAprTimeout").value || 300),
+      approval_timeout_seconds: Math.min(8, Math.max(3, Number($("secAprTimeout").value) || 8)),
       undo_enabled: $("secUndoEnabled").checked,
       undo_max_snapshots: Number($("secUndoMax").value || 20),
     });

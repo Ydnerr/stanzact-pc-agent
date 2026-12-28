@@ -685,7 +685,7 @@
                   <label>Max / Day <input id="rlDay" type="number" min="0"></label>
                 </div>
                 <div class="inline-2">
-                  <label>Approval Timeout (sec) <input id="secAprTimeout" type="number" min="10"></label>
+                  <label>Approval Wait (sec, 3-8) <input id="secAprTimeout" type="number" min="3" max="8"><small class="muted">After this, the request stays in Approvals. Approve it, then ask Claude to try again.</small></label>
                   <label>Max Undo Snapshots <input id="secUndoMax" type="number" min="1" max="200"></label>
                 </div>
                 <label class="check-row"><input id="secReqApr" type="checkbox"> Require approval for all destructive tools</label>
