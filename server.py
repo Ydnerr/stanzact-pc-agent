@@ -346,7 +346,7 @@ def _log(action: str, detail: str) -> None:
 
 
 _ANSI_ESCAPE_RE = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07]*(?:\x07|\x1b\\))")
-_JSON_STRUCTURED_TOOLS = frozenset({"agent_bootstrap", "prompt_list", "prompt_get"})
+_JSON_STRUCTURED_TOOLS = frozenset({"agent_bootstrap", "prompt_list", "prompt_get", "list_skills"})
 
 
 def _effective_output_settings() -> tuple[int, bool]:

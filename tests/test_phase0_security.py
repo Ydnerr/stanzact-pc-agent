@@ -175,7 +175,7 @@ async def run_phase0_checks() -> int:
             names = {t.name for t in tools}
             expected_names = set(capabilities.filter_available_builtin_names())
             if pos.IS_WINDOWS:
-                check("AC1: All 62 built-in tools registered on Windows", len(tools) == 62, f"count={len(tools)}")
+                check("AC1: All 64 built-in tools registered on Windows", len(tools) == 64, f"count={len(tools)}")
             else:
                 check("AC1: Windows-only UIA tools hidden on non-Windows", "inspect_ui" not in names and "click_element" not in names)
                 check("AC1: Visible tools match platform capabilities", names == expected_names, f"count={len(tools)} expected={len(expected_names)}")

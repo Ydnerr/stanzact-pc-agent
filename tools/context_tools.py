@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import platform
 import socket
 import unicodedata
@@ -336,6 +337,31 @@ def _collect_last_updated(
     }
 
 
+SKILL_DIR = Path(__file__).resolve().parent.parent / "agent-skill"
+SKILL_BUILTIN = "stanzact-pc-agent"
+SKILL_NAME_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
+SKILL_PAGE_CHARS = 7000
+
+
+def _skill_files() -> dict[str, Path]:
+    """Map skill name to SKILL.md. Only regular files that stay inside agent-skill."""
+    root = SKILL_DIR.resolve()
+    candidates = {SKILL_BUILTIN: SKILL_DIR / "SKILL.md"}
+    for path in sorted((SKILL_DIR / "custom").glob("*/SKILL.md")):
+        name = path.parent.name
+        if SKILL_NAME_RE.fullmatch(name) and name != SKILL_BUILTIN:
+            candidates[name] = path
+    found: dict[str, Path] = {}
+    for name, path in candidates.items():
+        try:
+            real = path.resolve(strict=True)
+            if real == root / path.relative_to(SKILL_DIR) and real.stat().st_size <= 64 * 1024:
+                found[name] = real
+        except (OSError, ValueError):
+            continue
+    return found
+
+
 def register(mcp) -> None:
     """Register Claude context bootstrap and Prompt Library read tools."""
 
@@ -488,6 +514,36 @@ def register(mcp) -> None:
             indent=2,
             ensure_ascii=False,
         )
+
+    @mcp.tool(annotations=RO, structured_output=False)
+    def list_skills() -> str:
+        """List installed skills (name and description). Load one with read_skill before doing a matching task."""
+        items = []
+        for name, path in _skill_files().items():
+            head = path.read_text(encoding="utf-8", errors="replace")[:4000]
+            found = re.search(r"^description:[ \t]*(.+)$", head, re.M)
+            desc = found.group(1).strip().strip("\"'") if found else ""
+            items.append({"name": name, "description": _scrub_secrets(desc[:300])})
+        return json.dumps({"skills": items}, ensure_ascii=False)
+
+    @mcp.tool(annotations=RO, structured_output=False)
+    def read_skill(name: str, offset: int = 0) -> str:
+        """Read one installed skill's SKILL.md. Long skills come in pages; follow the offset in the last line.
+
+        Args:
+            name: Skill name returned by list_skills.
+            offset: Character position to continue from.
+        """
+        path = _skill_files().get(str(name or "").strip())
+        if path is None:
+            return "ERROR: Skill not found. Call list_skills to see valid names."
+        text = _scrub_secrets(path.read_text(encoding="utf-8", errors="replace"))
+        start = max(0, int(offset))
+        end = start + SKILL_PAGE_CHARS
+        page = text[start:end]
+        if end < len(text):
+            page += f"\n\n[more: call read_skill with offset={end}; total {len(text)} chars]"
+        return page
 
     @mcp.tool(annotations=RO, structured_output=False)
     def prompt_get(prompt_id: str) -> str:

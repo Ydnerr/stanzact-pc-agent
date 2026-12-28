@@ -149,6 +149,8 @@ class ToolRegistry:
             ToolSpec("agent_bootstrap", "Context", RiskTier.READ_ONLY, ScopeKind.NONE, read_only_hint=True),
             ToolSpec("prompt_list", "Context", RiskTier.READ_ONLY, ScopeKind.NONE, read_only_hint=True),
             ToolSpec("prompt_get", "Context", RiskTier.READ_ONLY, ScopeKind.NONE, read_only_hint=True),
+            ToolSpec("list_skills", "Context", RiskTier.READ_ONLY, ScopeKind.NONE, read_only_hint=True),
+            ToolSpec("read_skill", "Context", RiskTier.READ_ONLY, ScopeKind.NONE, read_only_hint=True),
         ]
 
         with cls._lock:

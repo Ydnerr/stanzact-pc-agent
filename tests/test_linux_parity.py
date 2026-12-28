@@ -189,10 +189,10 @@ async def run_m4_tests() -> int:
             )
             win_avail = capabilities.filter_available_builtin_names(win_caps)
             check(
-                "L2: Windows profile supports UIA, GUI, and all 62 built-in tools",
+                "L2: Windows profile supports UIA, GUI, and all 64 built-in tools",
                 win_caps["uia"] and win_caps["screenshot"] and win_caps["clipboard"]
                 and win_caps["mouse_keyboard"] and win_caps["window_management"]
-                and len(win_avail) == 62,
+                and len(win_avail) == 64,
                 f"avail={len(win_avail)}",
             )
 
@@ -341,8 +341,8 @@ async def run_m4_tests() -> int:
             if pos.IS_WINDOWS:
                 actual_win_tools = await mcp_server.mcp.list_tools()
                 check(
-                    "L3: Windows retains all 62 built-in tools without regression",
-                    len(actual_win_tools) == 62 and {"inspect_ui", "click_element"}.issubset({t.name for t in actual_win_tools}),
+                    "L3: Windows retains all 64 built-in tools without regression",
+                    len(actual_win_tools) == 64 and {"inspect_ui", "click_element"}.issubset({t.name for t in actual_win_tools}),
                     f"count={len(actual_win_tools)}",
                 )
 

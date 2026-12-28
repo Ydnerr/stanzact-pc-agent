@@ -54,12 +54,12 @@ def main() -> int:
     uia_tools = {name for name, cap in capabilities.TOOL_CAPABILITY_REQUIREMENTS.items() if cap == "uia"}
     win_only = [s.name for s in all_specs if s.name in uia_tools]
     common = [s.name for s in all_specs if s.name not in uia_tools]
-    _check("M5.1: ToolRegistry total == 62", len(all_specs) == 62, f"total={len(all_specs)}")
+    _check("M5.1: ToolRegistry total == 64", len(all_specs) == 64, f"total={len(all_specs)}")
     _check("M5.2: Windows-only UIA tools == 2 (inspect_ui, click_element)", set(win_only) == {"inspect_ui", "click_element"})
-    _check("M5.3: Common tools available on Linux == 60", len(common) == 60)
+    _check("M5.3: Common tools available on Linux == 62", len(common) == 62)
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    _check("M5.4: README documents 62 Windows / 60 Linux tools", "62 Built-in MCP Tools (Windows) / 60 (Linux)" in readme)
+    _check("M5.4: README documents 64 Windows / 62 Linux tools", "64 Built-in MCP Tools (Windows) / 62 (Linux)" in readme)
     _check("M5.5: README documents Python 3.11 – 3.13 & security-gate.yml", "Python 3.11 – 3.13" in readme and "security-gate.yml" in readme)
     _check("M5.6: README includes test_migration_preview.py & test_installer_integrity.py", "test_migration_preview.py" in readme and "test_installer_integrity.py" in readme)
 

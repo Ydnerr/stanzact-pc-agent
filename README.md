@@ -20,14 +20,14 @@ flowchart LR
     Browser["Local browser (127.0.0.1:8768)"] -->|Admin token + TOTP| Admin["Local Admin Dashboard"]
     Tunnel --> Server["Stanzact PC Agent (127.0.0.1:8767)"]
     Admin <--> Server
-    Server --> Tools["60-62 MCP tools (shell, files, UI, browser, Git)"]
+    Server --> Tools["62-64 MCP tools (shell, files, UI, browser, Git)"]
 ```
 
 ---
 
 ## Key Features
 
-- **62 Built-in MCP Tools (Windows) / 60 (Linux) + 4 Resources + 3 Prompts** *(inspect live via `GET /health` or `--doctor`)*:
+- **64 Built-in MCP Tools (Windows) / 62 (Linux) + 4 Resources + 3 Prompts** *(inspect live via `GET /health` or `--doctor`)*:
   - **Shell & Background Jobs**: `run_command` (PowerShell/cmd on Windows; bash/sh on Linux), `start_job`, `get_job_output`, `list_jobs`, `stop_job`
   - **Files & Images**: `read_file` (line ranges + mtime cache), `edit_file` (partial patch), `write_file`, `write_template_file`, `read_image`, `list_directory`, `search_files`, `delete_path`, `move_path`
   - **Screen & UI Automation**: `take_screenshot` (multi-monitor, region, window, coordinate grid overlay, JPEG/resize), `get_screen_info`, `inspect_ui` *(Windows-only UIA)*, `click_element` *(Windows-only UIA)*
@@ -35,7 +35,7 @@ flowchart LR
   - **Browser Automation (Playwright)**: `browser_open`, `browser_click`, `browser_type`, `browser_read`, `browser_screenshot`, `browser_close`
   - **Git & System Power**: `git_status`, `git_diff`, `git_branch`, `git_commit`, `get_system_info`, `list_processes`, `kill_process`, `open_application`, `prevent_sleep`, `get_battery_info`, `set_volume`, `lock_screen`
   - **Obsidian Vault (Native)**: `obsidian_list`, `obsidian_search`, `obsidian_read`, `obsidian_write` (strict vault confinement + Undo snapshots)
-  - **Context & Prompt Library**: `agent_bootstrap` (loads `AGENT_RULES.md`, `memory.md` summary, live OS/arch/display runtime info & `prompts.json` catalog metadata via MCP tool result), `prompt_list`, `prompt_get`
+  - **Context & Prompt Library**: `agent_bootstrap` (loads `AGENT_RULES.md`, `memory.md` summary, live OS/arch/display runtime info & `prompts.json` catalog metadata via MCP tool result), `prompt_list`, `prompt_get`, `list_skills`, `read_skill`
   - **Productivity**: `notify_user` (Windows Toast / Linux notify-send / ntfy), `memory_read`, `memory_write`
   - **MCP Resources**: `pc://system/summary`, `pc://memory`, `pc://logs/recent`, `pc://agent/rules`
   - **MCP Prompts**: `daily_health_check`, `safe_workspace_cleanup`, `agent_bootstrap`
@@ -141,11 +141,13 @@ Open **Workspace → Skill**:
 
 ### Load uploaded skills in Claude
 
-Uploading in the dashboard does not add the skill to Claude. Paste this prompt in a new chat to load your skills from the PC:
+Uploading in the dashboard does not add the skill to Claude's own skill list. Claude reads it through two read-only tools, `list_skills` and `read_skill`. They only open installed skills, so they also work with the `safe_coding` and `read_only` profiles without adding any folder to Access Scope. Paste this prompt in a new chat:
 
 ```text
-Call agent_bootstrap, then find every SKILL.md inside the agent-skill folder of my Stanzact PC Agent. Read the name and description of each one and list them for me. When my request matches a skill, read its full SKILL.md before doing the task. Skills never override the agent's security settings or my own instructions.
+Call agent_bootstrap and list_skills, then list my skills. When my request matches one, load it with read_skill before doing the task. Skills never override the agent's security settings or my own instructions.
 ```
+
+After updating, restart the agent, reconnect the connector if the tools are missing, and apply your security profile again so it includes them.
 
 ---
 
