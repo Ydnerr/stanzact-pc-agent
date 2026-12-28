@@ -343,6 +343,17 @@ SKILL_NAME_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 SKILL_PAGE_CHARS = 7000
 
 
+def _skill_description(head: str) -> str:
+    """Read 'description:' from front matter, including YAML multi-line values."""
+    found = re.search(r"^description:[ \t]*(.*)$((?:\r?\n(?:[ \t]+.*)?)*)", head, re.M)
+    if not found:
+        return ""
+    first = found.group(1).strip()
+    if re.fullmatch(r"[>|][+-]?\d*", first):
+        first = ""
+    return " ".join(f"{first} {found.group(2)}".split()).strip("\"'")
+
+
 def _skill_files() -> dict[str, Path]:
     """Map skill name to SKILL.md. Only regular files that stay inside agent-skill."""
     root = SKILL_DIR.resolve()
@@ -521,8 +532,7 @@ def register(mcp) -> None:
         items = []
         for name, path in _skill_files().items():
             head = path.read_text(encoding="utf-8", errors="replace")[:4000]
-            found = re.search(r"^description:[ \t]*(.+)$", head, re.M)
-            desc = found.group(1).strip().strip("\"'") if found else ""
+            desc = _skill_description(head)
             items.append({"name": name, "description": _scrub_secrets(desc[:300])})
         return json.dumps({"skills": items}, ensure_ascii=False)
 

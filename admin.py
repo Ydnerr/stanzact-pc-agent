@@ -1805,6 +1805,9 @@ def _skill_name(content: str) -> str:
     return found.group(1).strip() if found else ""
 
 
+from tools.context_tools import _skill_description
+
+
 def _skill_info(name: str) -> dict[str, Any]:
     builtin = name == SKILL_BUILTIN
     path = SKILL_DIR / "SKILL.md" if builtin else SKILL_DIR / "custom" / name / "SKILL.md"
@@ -1812,8 +1815,7 @@ def _skill_info(name: str) -> dict[str, Any]:
         head = path.read_text(encoding="utf-8")[:4000]
     except (OSError, UnicodeDecodeError):
         head = ""
-    found = re.search(r"^description:[ \t]*(.+)$", head, re.M)
-    return {"name": name, "builtin": builtin, "description": found.group(1).strip().strip("\"'") if found else ""}
+    return {"name": name, "builtin": builtin, "description": _skill_description(head)[:300]}
 
 
 async def api_agent_skill_get(request: Request) -> JSONResponse:
